@@ -1,12 +1,12 @@
-# Migration Engineer for VS Code
+# Cipher for VS Code
 
-Run **Migration Engineer: Open Panel** for the editor interface. Choose a pair and revision, inspect the file plan, then run and save a candidate ZIP. The panel shows runtime results and process output. Use **Choose verification JSON** to attach checks.
+Run **Cipher: Open Panel** for the editor interface. Choose a pair and revision, inspect the file plan, then run and save a candidate ZIP. The panel shows runtime results and process output. Use **Choose verification JSON** to attach checks.
 
 In an interactive terminal, run `migration-engineer ui` for guided setup. Running `migration-engineer` with no arguments also opens the terminal interface. The `plan` and `run` commands still support scripting.
 
 Use the arrow keys to navigate and press `/` to filter a list. The review screen shows your selections before starting. Set `MIGRATION_REDUCE_MOTION=1` for a stationary cat or `NO_COLOR=1` to disable colors.
 
-Open a Git repository as a workspace folder. Run **Migration Engineer: Plan migration** or **Migration Engineer: Run migration** from the Command Palette. Choose a migration pair and committed revision. The first use asks for the absolute path to the installed engine's cli.mjs. The engine requires Node.js 24, Git, and its npm dependencies.
+Open a Git repository as a workspace folder. Run **Cipher: Plan migration** or **Cipher: Run migration** from the Command Palette. Choose a migration pair and committed revision. The first use asks for the absolute path to the installed engine's cli.mjs. The engine requires Node.js 24, Git, and its npm dependencies.
 
 The run command writes a ZIP to the chosen location and shows progress, build output and runtime results in the VS Code task terminal. You can supply a JSON file with browser steps or HTTP scenarios. Model-assisted conversion and repair use Ollama by default or the engine's configured OpenAI-compatible endpoint. Builds run in a candidate directory and can execute project scripts. Use repositories you trust.
 

@@ -12,9 +12,9 @@ exports.activate=context=>{
        const folder=await vscode.window.showWorkspaceFolderPick();
        if(!folder)return;
        const config=vscode.workspace.getConfiguration('migrationEngineer',folder.uri);
-       const path=config.get('cliPath')||await vscode.window.showInputBox({prompt:'Absolute path to Migration Engineer cli.mjs'});
+       const path=config.get('cliPath')||await vscode.window.showInputBox({prompt:'Absolute path to Cipher cli.mjs'});
        if(!path)return;
-       if(!existsSync(path))throw Error('Migration Engineer CLI was not found.');
+       if(!existsSync(path))throw Error('Cipher CLI was not found.');
        const {stdout}=await exec('node',[path,'pairs','--json'],{windowsHide:true});
        const pairs=JSON.parse(stdout);
        const pick=await vscode.window.showQuickPick(pairs.map(pair=>({label:pair.source+' → '+pair.target,pair})),{placeHolder:'Select a migration'});
@@ -30,10 +30,10 @@ exports.activate=context=>{
          const checks=await vscode.window.showOpenDialog({canSelectMany:false,filters:{'Verification steps':['json']},openLabel:'Use verification steps',title:'Choose verification steps, or cancel to run without them'});
          if(checks?.[0])args.push('--checks',checks[0].fsPath);
        }
-       const task=new vscode.Task({type:'migration-engineer'},folder,'Migration '+action,'Migration Engineer',
+       const task=new vscode.Task({type:'migration-engineer'},folder,'Migration '+action,'Cipher',
          new vscode.ProcessExecution('node',args,{cwd:folder.uri.fsPath}));
        await vscode.tasks.executeTask(task);
-     }catch(error){vscode.window.showErrorMessage('Migration Engineer: '+error.message)}
+     }catch(error){vscode.window.showErrorMessage('Cipher: '+error.message)}
    }));
  }
 };

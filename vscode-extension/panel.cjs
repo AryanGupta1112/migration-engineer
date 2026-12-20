@@ -1,4 +1,5 @@
 const vscode=require('vscode');
+const logo=require('node:fs').readFileSync(require('node:path').join(__dirname,'cipher.svg'),'utf8');
 const {spawn}=require('node:child_process');
 const {randomBytes}=require('node:crypto');
 
@@ -6,10 +7,10 @@ exports.open=async function open(){
  const folder=await vscode.window.showWorkspaceFolderPick();
  if(!folder)return;
  const config=vscode.workspace.getConfiguration('migrationEngineer',folder.uri);
- const path=config.get('cliPath')||await vscode.window.showInputBox({prompt:'Absolute path to Migration Engineer cli.mjs'});
+ const path=config.get('cliPath')||await vscode.window.showInputBox({prompt:'Absolute path to Cipher cli.mjs'});
  if(!path)return;
  await config.update('cliPath',path,vscode.ConfigurationTarget.Global);
- const panel=vscode.window.createWebviewPanel('migrationEngineer','Migration Engineer',vscode.ViewColumn.One,{enableScripts:true,retainContextWhenHidden:true});
+ const panel=vscode.window.createWebviewPanel('migrationEngineer','Cipher',vscode.ViewColumn.One,{enableScripts:true,retainContextWhenHidden:true});
  const nonce=randomBytes(16).toString('hex');
  let child,checks;
  panel.onDidDispose(()=>child?.kill());
@@ -56,10 +57,10 @@ function html(nonce){
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style nonce="${nonce}">
 body{margin:0;padding:32px;font-family:var(--vscode-font-family);color:var(--vscode-foreground);background:var(--vscode-editor-background)}
-main{max-width:900px;margin:auto}h1{font-size:28px;margin-bottom:6px}p{color:var(--vscode-descriptionForeground)}fieldset{border:1px solid var(--vscode-panel-border);padding:18px;margin:24px 0}
+main{max-width:900px;margin:auto}h1 svg{width:34px;height:34px}h1{display:flex;align-items:center;gap:12px;font-size:28px;margin-bottom:6px}p{color:var(--vscode-descriptionForeground)}fieldset{border:1px solid var(--vscode-panel-border);padding:18px;margin:24px 0}
 .fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:12px}label{display:block}select,input:not([type=checkbox]){display:block;width:100%;box-sizing:border-box;margin-top:6px;padding:8px;color:var(--vscode-input-foreground);background:var(--vscode-input-background);border:1px solid var(--vscode-panel-border)}
 button{padding:8px 14px;margin:8px 8px 0 0;border:0;cursor:pointer;color:var(--vscode-button-foreground);background:var(--vscode-button-background)}button:disabled{opacity:.55;cursor:wait}.options{margin-top:16px;overflow-wrap:anywhere}pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:240px;overflow:auto;padding:14px;background:var(--vscode-textCodeBlock-background)}li{margin:8px 0;overflow-wrap:anywhere}
-</style></head><body><main><h1>Migration Engineer</h1><p>Preview changes at a committed revision and build a candidate archive.</p>
+</style></head><body><main><h1>${logo} Cipher</h1><p>Preview changes at a committed revision and build a candidate archive.</p>
 <fieldset><legend>Migration setup</legend><div class="fields">
 <label>Source<select id="from"></select></label><label>Target<select id="to"></select></label><label>Git revision<input id="revision" value="HEAD"></label></div>
 <div class="options"><label><input id="noModel" type="checkbox"> Disable model conversion and repair</label><button id="checks">Choose verification JSON</button><p id="checkFile"></p></div>

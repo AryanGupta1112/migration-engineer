@@ -1,9 +1,10 @@
 {
   "name": "migration-engineer",
-  "displayName": "Migration Engineer",
+  "displayName": "Cipher",
+  "icon": "cipher.png",
   "description": "Plan and run local repository migrations from VS Code.",
   "publisher": "nightshift-local",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "engines": {
     "vscode": "^1.85.0"
   },
@@ -15,24 +16,24 @@
     "commands": [
       {
         "command": "migrationEngineer.open",
-        "title": "Migration Engineer: Open Panel"
+        "title": "Cipher: Open Panel"
       },
       {
         "command": "migrationEngineer.plan",
-        "title": "Migration Engineer: Plan migration"
+        "title": "Cipher: Plan migration"
       },
       {
         "command": "migrationEngineer.run",
-        "title": "Migration Engineer: Run migration"
+        "title": "Cipher: Run migration"
       }
     ],
     "configuration": {
-      "title": "Migration Engineer",
+      "title": "Cipher",
       "properties": {
         "migrationEngineer.cliPath": {
           "type": "string",
           "default": "",
-          "description": "Absolute path to Migration Engineer cli.mjs"
+          "description": "Absolute path to Cipher cli.mjs"
         }
       }
     }
