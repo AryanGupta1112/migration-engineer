@@ -1,0 +1,67 @@
+CONTINUATION PROMPT — FINISH MIGRATION ENGINEER
+
+Work in the existing repository at C:\Users\Lenovo\nightshift-agent\migration-engineer. Read the current files and preserve the user's work. Do not restart from an empty scaffold. Continue through implementation and verification. Do not stop after a plan, partial feature, or one successful command.
+
+PRODUCT
+Finish Migration Engineer, a local-first developer tool that migrates Express applications to Fastify. It has a React dashboard served by a local Fastify API, SQLite job history, Git-based source selection, an Ollama worker using Qwen2.5-Coder 7B, optional OpenAI-compatible LiteLLM endpoint, and Omega dependencies. Keep the original repository untouched. The user wants a polished, layered dashboard and substantive autonomous engineering, not a report-only agent.
+
+CURRENT IMPLEMENTATION AND KNOWN STATE
+- Dashboard files: ui.jsx, ui.css, SourceForm.jsx.
+- API and persisted jobs: server.mjs.
+- AST converter: transform.mjs. It supports only a narrow Express app shape.
+- Repository conversion: repository.mjs. Recent work attempted scanning multiple JS/MJS files, creating a candidate ZIP, running package-manager install/build/test commands, and HTTP replay.
+- Candidate ZIP helper: candidate.mjs, using archiver.
+- Model integration: model.mjs and local-model.mjs. Local inference uses Ollama Qwen2.5-Coder 7B. Do not restrict GPU or CPU offload.
+- Omega dependencies are installed, but Omega is not actually driving durable workflow execution.
+- SQLite run history and a browser dashboard exist.
+- The last migration test is broken. repository.test.mjs fails because its temporary Git test attempts to commit a file whose content was already committed. Repair the test fixture and production code based on evidence.
+- Earlier UI screenshot showed “Run undefined” for legacy records and unreadable diffs. The API now supplies database row IDs, the UI has an ID fallback, and diff colors are improved. Recheck in Playwright.
+- The current README describes single-file behavior and is stale. Update it once features are implemented.
+- The coding agent source should avoid claims of success without command/test/browser evidence.
+
+REQUIRED OUTCOME
+Deliver a working end-to-end local migration workflow:
+1. Select a committed local Git repository revision and discover source files.
+2. Generate an editable plan with supported, unsupported, and skipped files.
+3. Convert multiple files into a complete isolated candidate workspace and archive.
+4. Update package manifests and lockfiles correctly, install candidate dependencies, run available build, lint, and test scripts, and capture complete useful failure output.
+5. Run user-provided HTTP scenarios against equivalent baseline and candidate services when the selected app exports the supported app shape.
+6. Use a bounded repair loop. Feed actual install/build/test/HTTP failures to the local model, apply a candidate repair, and rerun the failed stage. Preserve every attempt and stop at a configurable attempt and time budget.
+7. Keep all changes in a disposable candidate worktree or extracted archive. Never change the original checkout, discard uncommitted changes, or push/publish.
+8. Save resumable workflow state and steps in SQLite. Restart the server and resume safely without repeating completed harmful operations. Include pause, resume, cancel, retry, clear job state and stale-run recovery.
+9. Wire Omega into real job execution. Inspect the installed @future-agi/omega-core API and examples before using it. Implement an actual workflow graph for inspect → plan → migrate → verify → repair → finalize. Persist Omega checkpoint data using a suitable documented storage adapter. If the library's durable APIs cannot be used in this environment, keep the application workflow fully durable in SQLite and isolate the Omega adapter behind a documented seam. Do not pretend installing Omega packages constitutes integration.
+10. Finish the multilayer dashboard with working Overview, Migrations, Verification, and Activity views. Show plans, per-file state, progress, agent events/logs, build stages, test scenarios, failures, diffs, repair attempts, archive download, pause/resume/cancel/retry, settings and local model health. All controls must call real endpoints. Handle empty, loading, stale/disconnected, error, interrupted and completed states.
+11. Use Playwright to inspect desktop and mobile layouts, run a migration through the UI, inspect console errors, and correct visible issues. Use a local browser already available or install Playwright and Chromium. Capture screenshots only for inspection and remove temporary review artifacts before finishing.
+12. Provide a fresh demo Express repository with multiple files: app setup, routers, middleware/authentication, validation/error handling, persistence mock, and tests. Include supported and deliberately unsupported cases so partial migration behavior is real.
+13. Keep LiteLLM optional via configurable local endpoint. Keep Cline optional unless a reliable headless CLI adapter is verified. Do not add Cline complexity before the core workflow works.
+14. Document exact setup, model download, run, migration, resume/recovery, test, and demo commands. Clearly state limits and what has actually been verified.
+
+IMPLEMENTATION GUIDELINES
+- Start by inspect current git/files and reproduce the failing tests.
+- Fix the currently failing repository.test.mjs accurately. Do not weaken assertions to hide broken behavior.
+- Verify path containment, revision and file size limits, subprocess timeouts and process-tree cancellation.
+- Avoid running tests against or installing packages in the original repository. Build candidate in a temporary isolated directory from git archive/worktree.
+- Package manager selection should respect lockfiles and packageManager. Never blindly run package-lock-only and then npm ci with mismatched dependencies. Update Fastify dependencies when Express is removed. Preserve dependencies still used by converted files. Never run package lifecycle scripts without an explicit setting or an isolated sandbox. For this local project, candidate install is authorized, but isolate it and set an execution timeout.
+- Run baseline commands from the original revision only in an isolated copy, not the user's live checkout. Use separate baseline and candidate copies and separate test databases.
+- Model output must be parsed, syntax checked, and verified. Do not accept solely because it imports Fastify. Keep output caps and avoid false claims. Retry only a bounded number of times and keep diffs per attempt.
+- Do not compare responses by simplistic JSON.stringify ordering. Normalize declared nondeterministic fields only. Compare status, selected headers and bodies. Preserve cookies/session flow if supported. Explain untested behavior.
+- Do not remove candidate temp directories until the downloadable archive and logs are secured. Add cleanup for abandoned temp workspaces on cancel/restart.
+- Job state must not serialize HTTP response objects. Save JSON-safe records and publish SSE snapshots with monotonically increasing event IDs. On restart convert active statuses to Interrupted, restore an actionable resume button, and continue at the last safe checkpoint.
+- Bound archive sizes and subprocess output. Redact environment secrets.
+- Keep interfaces clean and code readable. Avoid a giant server file if a clear small module boundary makes it simpler.
+- Use the Impeccable skill's currently installed UI guidance. Inspect product/design context already present, build the UI, then inspect with Playwright. Keep the existing dark green and lime visual direction unless the rendered evidence indicates a real problem.
+- Build with existing dependencies and keep lockfile consistent.
+
+VALIDATION
+Run and fix:
+- npm run build
+- npm run demo
+- node --test for every maintained repository, workflow and server recovery test
+- direct API integration test for job creation, SSE update, cancellation, resumption, file/archive download
+- at least one multi-file candidate migration from the UI using the demo repository
+- candidate dependency install and available test/build commands
+- Playwright at 1440px and a mobile viewport. Verify there is no “Run undefined”, readable added/removed diffs, and all navigation/buttons work.
+- Verify Qwen/Ollama local worker can generate and that model output goes through syntax and runtime verification. Qwen is already downloaded. Ollama was repaired and successfully ran model inference at 100% GPU, but CPU fallback is allowed.
+- Check database state after killing/restarting the server during a job and verify resume works.
+
+Do not stop when a check fails. Diagnose and repair, then rerun the relevant check. Finish with a concise status identifying working features, exact tests/browser checks that passed, and any genuine remaining blockers. Keep user-facing progress concise and do not claim the entire project is complete if material work remains.
