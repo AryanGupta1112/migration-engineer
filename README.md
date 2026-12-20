@@ -4,35 +4,98 @@ Migrate a committed repository into a separate candidate project. Inspect the mi
 
 Migration Engineer registers 34 directions across languages, server frameworks, web frameworks, and mobile targets. Express → Fastify has the established converter. Most other routes are experimental. A successful build or smoke check verifies only the exercised behavior. See [technology coverage](docs/technology-coverage.md) and the [public repository experiments](docs/repository-experiments.md) for concrete results.
 
-## Quick start
+## Install the engine
 
-Use Node.js 24 and Git. Clone this private repository from an account with access, then run:
+All four interfaces use the same engine checkout and dependencies. Install **Node.js 24** and **Git**, then sign in to GitHub with an account that has access to this private repository. The examples below use PowerShell.
 
 ```powershell
+node --version
+git --version
+git clone https://github.com/AryanGupta1112/migration-engineer.git
+cd migration-engineer
 npm ci
 npm run demo
-npm start
 ```
 
-Open [http://127.0.0.1:4317](http://127.0.0.1:4317), go to **Migrations**, and choose a committed local repository. Inspect the plan, select files, and configure checks. The original checkout is read at its Git revision, and the generated files are written into a candidate workspace.
+The bundled demo replays three HTTP requests against Express and Fastify. It needs no model. Install additional tools based on your migration:
 
-For AI-assisted conversion or repair, start Ollama and run `ollama pull qwen2.5-coder:7b`. For browser verification, run `npx playwright install chromium` if needed. JVM and Android targets need additional toolchains described in [Getting started](docs/getting-started.md).
+| You want to use | Setup |
+| --- | --- |
+| AI conversion, repair, or Agent chat | Install and start Ollama. Run `ollama pull qwen2.5-coder:7b` and confirm the model with `ollama list`. |
+| Browser verification | Run `npx playwright install chromium` from the engine checkout. |
+| Java or Kotlin builds | Install a compatible JDK and Gradle. See [toolchain configuration](docs/getting-started.md). |
+| Android builds and runtime checks | Install the Android SDK and `adb`. Boot an emulator before running a native runtime check. |
+| VS Code | Install VS Code and ensure `code --version` works in your terminal before installing the extension. |
 
 ## Choose an interface
 
-| Interface | Entry point |
+| Interface | Use it for |
 | --- | --- |
-| Dashboard | `npm start`, then open [the dashboard](http://127.0.0.1:4317) |
-| Guided terminal | `node cli.mjs ui`, or `migration-engineer ui` after `npm link` |
-| Scripts and CI | `node cli.mjs pairs`, `node cli.mjs plan`, or `node cli.mjs run` |
-| VS Code | Install the [extension](vscode-extension/README.md) and run **Migration Engineer: Open Panel** |
+| [Browser dashboard](#browser-dashboard) | Saved runs, editable plans, diffs, Agent chat, and verification history |
+| [Guided terminal](#guided-terminal) | Interactive setup with keyboard controls and live progress |
+| [Scriptable CLI](#scriptable-cli) | Repeatable commands, JSON output, and automation |
+| [VS Code extension](#vs-code-extension) | Plan, run, and review a migration in the editor |
+
+### Browser dashboard
+
+1. From the engine checkout, run `npm start`. Keep that terminal open while using the dashboard.
+2. Open [http://127.0.0.1:4317](http://127.0.0.1:4317). Go to **Migrations** and select **Local repository**.
+3. Enter the absolute path to the repository you want to migrate. Choose the source and target technologies and a Git revision. Use `HEAD` for its current committed revision.
+4. Choose **Inspect revision** and review the proposed files. Optionally choose an application root and enter browser or HTTP verification steps appropriate to the target.
+5. Choose **Run migration**. Open **Verification** or **Journal** for command output. Use **Candidate ZIP** in the run inspector or **Download ZIP** in **Project** to save the candidate.
+
+Use **Settings** to check Ollama health or configure a local OpenAI-compatible gateway. Use **Agent** to discuss a saved run or review a proposed candidate edit. See [migration and verification](docs/migration-and-verification.md) for selecting scope, writing checks, and recovering interrupted runs.
+
+### Guided terminal
+
+Run this from the engine checkout after `npm ci`:
 
 ```powershell
-node cli.mjs plan --from typescript --to javascript --repo C:\projects\my-app
-node cli.mjs run --from typescript --to javascript --repo C:\projects\my-app --output candidate.zip --no-model --human
+node cli.mjs ui
 ```
 
-For a larger checkout, start with a source folder or `--scope`. A scope limits which files are selected. The repository root still supplies the build context.
+To start the wizard directly from the source repository, link the executable once from the engine checkout:
+
+```powershell
+npm link
+cd C:\projects\my-app
+migration-engineer ui
+```
+
+Use the arrow keys and Enter to select the source, target, and action. Press `/` to filter a menu. Press Esc in menus or type `/back` in a text field to revisit a step. Choose the repository, revision, scope, optional ZIP destination and verification JSON, then review the settings before starting. Results and the candidate ZIP location appear in the terminal.
+
+### Scriptable CLI
+
+The CLI is ready after `npm ci`. The commands below run from the engine checkout. If you used `npm link`, replace `node cli.mjs` with `migration-engineer` and run from any directory.
+
+```powershell
+node cli.mjs pairs
+node cli.mjs plan --from typescript --to javascript --repo C:\projects\my-app --revision HEAD --human
+node cli.mjs run --from typescript --to javascript --repo C:\projects\my-app --revision HEAD --output candidate.zip --no-model --human
+```
+
+Omit `--human` for JSON results on stdout and progress on stderr. Use `--checks checks.json` to run verification, `--scope src` to limit discovery to a folder, or `--entry src/main.ts` to select one source file. The repository root still supplies the build context. Use an unused filename for `--output`, or omit it to keep the generated ZIP at the path reported by the CLI. CLI and VS Code runs call the engine directly. Saved runs in the web dashboard come from its API.
+
+### VS Code extension
+
+The extension uses the engine installed above. Build and install the VSIX from the engine checkout:
+
+```powershell
+cd vscode-extension
+npx @vscode/vsce package --allow-missing-repository --skip-license --out ../migration-engineer.vsix
+cd ..
+code --install-extension migration-engineer.vsix
+```
+
+You can also install the resulting file using **Extensions: Install from VSIX…** in VS Code.
+
+1. Open the **source repository** in VS Code with **File → Open Folder**.
+2. Press **Ctrl+Shift+P** and run **Migration Engineer: Open Panel**. Select the source workspace folder if prompted.
+3. On first use, enter the absolute path to the engine's `cli.mjs`, for example `C:\projects\migration-engineer\cli.mjs`. This is the file in your **engine checkout**.
+4. Choose a pair and revision. Click **Inspect plan** to see the files. Attach a verification JSON file if needed.
+5. Click **Run migration**, choose a ZIP destination, and follow the build and runtime results in the panel.
+
+If the command is missing after installation, run **Developer: Reload Window**. You can also use **Migration Engineer: Plan migration** and **Migration Engineer: Run migration** to launch VS Code tasks. See the [extension guide](vscode-extension/README.md).
 
 ## What you get
 
