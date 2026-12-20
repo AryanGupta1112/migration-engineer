@@ -1,0 +1,12 @@
+{
+  "name": "migration-engineer-demo-express",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "dependencies": { "express": "^5.3.0" },
+  "scripts": {
+    "build": "node --check app.mjs",
+    "lint": "node --check app.mjs && node --check routes/users.mjs && node --check middleware/authentication.mjs && node --check middleware/validation.mjs && node --check middleware/errors.mjs && node --check persistence/store.mjs && node --check unsupported/legacy.mjs",
+    "test": "node --test"
+  }
+}
