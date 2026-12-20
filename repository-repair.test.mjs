@@ -1,0 +1,32 @@
+import{test}from'node:test';
+import assert from'node:assert/strict';
+import{mkdtemp,rm,writeFile}from'node:fs/promises';
+import{tmpdir}from'node:os';
+import{join,dirname}from'node:path';
+import{execFileSync}from'node:child_process';
+import{createServer}from'node:http';
+import{convertRepository}from'./repository.mjs';
+
+test('bounded repair feeds real test failure to the model, persists attempts and reruns the failed stage',async t=>{
+ const directory=await mkdtemp(join(tmpdir(),'migration-repair-'));
+ const repo=join(directory,'repo'),server=createServer(async(req,res)=>{let text='';for await(const chunk of req)text+=chunk;const body=JSON.parse(text);const request=JSON.parse(body.messages.at(-1).content);res.setHeader('content-type','application/json');res.end(JSON.stringify({choices:[{finish_reason:'stop',message:{content:request.source+'\n// REPAIR_ACCEPTED\n'}}]}));});
+ await (await import('node:fs/promises')).mkdir(repo);await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+ const oldUrl=process.env.MIGRATION_MODEL_BASE_URL,oldModel=process.env.MIGRATION_MODEL;
+ let candidateArchive;
+ t.after(async()=>{if(candidateArchive)await rm(dirname(candidateArchive),{recursive:true,force:true});if(oldUrl===undefined)delete process.env.MIGRATION_MODEL_BASE_URL;else process.env.MIGRATION_MODEL_BASE_URL=oldUrl;if(oldModel===undefined)delete process.env.MIGRATION_MODEL;else process.env.MIGRATION_MODEL=oldModel;server.closeAllConnections();server.close();await rm(directory,{recursive:true,force:true});});
+ process.env.MIGRATION_MODEL_BASE_URL='http://127.0.0.1:'+server.address().port+'/v1';process.env.MIGRATION_MODEL='repair-contract';
+ const app="import express from 'express';\nconst app=express();\napp.get('/health',(req,res)=>res.status(200).json({ready:true}));\nexport default app;\n";
+ await writeFile(join(repo,'app.mjs'),app);
+ await writeFile(join(repo,'package.json'),JSON.stringify({name:'repair-fixture',version:'1.0.0',type:'module',scripts:{test:'node test/check.mjs'}}));
+ await writeFile(join(repo,'package-lock.json'),JSON.stringify({name:'repair-fixture',version:'1.0.0',lockfileVersion:3,requires:true,packages:{'':{name:'repair-fixture',version:'1.0.0'}}}));
+ await (await import('node:fs/promises')).mkdir(join(repo,'test'));
+ await writeFile(join(repo,'test','check.mjs'),"import{readFile}from'node:fs/promises';import assert from'node:assert/strict';assert.match(await readFile('app.mjs','utf8'),/REPAIR_ACCEPTED/);\n");
+ const git=(...args)=>execFileSync('git',args,{cwd:repo,stdio:'ignore'});git('init','--quiet');git('add','.');git('-c','user.name=Test','-c','user.email=test@example.invalid','commit','-qm','repair fixture');
+ const recorded=[];const result=await convertRepository({directory:repo,entry:'app.mjs',revision:'HEAD',useModel:true,scenarios:[],maxRepairAttempts:1,repairBudgetSeconds:60,onRepairAttempt:attempt=>recorded.push({...attempt})});
+ candidateArchive=result.candidateArchive;
+ assert.equal(result.repairAttempts.length,1);assert.equal(result.repairAttempts[0].accepted,true);assert.equal(result.repairAttempts[0].passed,true);
+ assert.equal(recorded.length,2,'the failed attempt and its final verification result should both be saved');
+ assert.match(recorded[0].diagnostics,/npm test/);assert.equal(recorded[1].passed,true);
+ assert.ok(result.build.steps.some(step=>step.command==='npm test'&&step.passed),'failed test stage should be rerun successfully');
+ if(result.candidateArchive)await rm(dirname(result.candidateArchive),{recursive:true,force:true});
+});
