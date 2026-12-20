@@ -11,3 +11,6 @@ runs.sqlite*
 *.log
 
 .migration-verify-*/
+
+# Local dashboard design references
+/design images/
