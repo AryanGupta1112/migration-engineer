@@ -1,0 +1,51 @@
+{
+  "name": "migration-engineer",
+  "version": "1.0.0",
+  "description": "Adapter-based local software migration workbench",
+  "scripts": {
+    "demo": "node demo.mjs",
+    "migrate": "node migrate.mjs",
+    "build": "vite build",
+    "start": "npm run build && node server.mjs",
+    "test": "node --test --test-concurrency=2 --test-reporter=spec --test-force-exit repository.test.mjs repository-verification.test.mjs repository-repair.test.mjs technology-adapters.test.mjs workflow-recovery.test.mjs server-recovery.test.mjs server-api.test.mjs process.test.mjs agent-chat.test.mjs",
+    "demo:repository": "node demo-repository.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "dependencies": {
+    "@ast-grep/lang-java": "^0.0.8",
+    "@ast-grep/lang-kotlin": "^0.0.8",
+    "@ast-grep/napi": "^0.51.4",
+    "@fastify/static": "^11.0.0",
+    "@future-agi/omega-core": "^1.5.0",
+    "@future-agi/omega-memory": "^1.5.0",
+    "@future-agi/omega-sdk": "^1.5.0",
+    "@langchain/core": "^1.5.6",
+    "@langchain/langgraph": "^1.8.1",
+    "@langchain/langgraph-checkpoint-sqlite": "^1.1.1",
+    "@langfuse/otel": "^6.2.0",
+    "@opentelemetry/api": "^1.9.1",
+    "@opentelemetry/exporter-trace-otlp-http": "^0.202.0",
+    "@opentelemetry/sdk-node": "^0.202.0",
+    "@vue/compiler-sfc": "^3.5.48",
+    "archiver": "^8.0.0",
+    "diff": "^9.0.0",
+    "express": "^5.3.0",
+    "fastify": "^5.12.10",
+    "jscodeshift": "^17.4.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "supertest": "^7.3.2",
+    "typescript": "^5.9.3",
+    "undici": "^8.14.1"
+  },
+  "devDependencies": {
+    "playwright": "^1.66.1",
+    "vite": "^8.4.4"
+  },
+  "bin": {
+    "migration-engineer": "cli.mjs"
+  }
+}
