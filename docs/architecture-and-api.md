@@ -23,13 +23,13 @@ flowchart LR
 | Code | Responsibility |
 | --- | --- |
 | [server.mjs](../server.mjs) | Job lifecycle, HTTP endpoints, settings, dashboard assets and event stream |
-| [workflow.mjs](../workflow.mjs) and [omega-workflow.mjs](../omega-workflow.mjs) | Graph stages, checkpoint persistence and recovery |
-| [migration-adapters.mjs](../migration-adapters.mjs) | Pair registration, planning and adapter dispatch |
-| [repository.mjs](../repository.mjs) and [transform.mjs](../transform.mjs) | Git inspection, backend conversion, project verification and HTTP comparison |
-| [modules.mjs](../modules.mjs), [application.mjs](../application.mjs), [targets.mjs](../targets.mjs) | Module translation, generated manifests, candidate structure and runtime checks |
-| [candidate.mjs](../candidate.mjs) and [process.mjs](../process.mjs) | Workspace and archive lifecycle, process output, cancellation and timeouts |
-| [project-repair.mjs](../project-repair.mjs) and [candidate-edits.mjs](../candidate-edits.mjs) | Automatic project edits and user-reviewed child candidates |
-| [agent-chat.mjs](../agent-chat.mjs) and [journal.mjs](../journal.mjs) | Conversation persistence and searchable event records |
+| [langgraph-workflow.mjs](../src/workflow/langgraph-workflow.mjs) and [omega-workflow.mjs](../src/workflow/omega-workflow.mjs) | Graph stages, checkpoint persistence and recovery |
+| [migration-adapters.mjs](../src/engine/migration-adapters.mjs) | Pair registration, planning and adapter dispatch |
+| [repository.mjs](../src/engine/repository.mjs) and [express-to-fastify.mjs](../src/engine/express-to-fastify.mjs) | Git inspection, backend conversion, project verification and HTTP comparison |
+| [module-migration.mjs](../src/engine/module-migration.mjs), [assemble-application.mjs](../src/engine/assemble-application.mjs), [target-templates.mjs](../src/engine/target-templates.mjs) | Module translation, generated manifests, candidate structure and runtime checks |
+| [candidate-workspace.mjs](../src/runtime/candidate-workspace.mjs) and [subprocess.mjs](../src/runtime/subprocess.mjs) | Workspace and archive lifecycle, process output, cancellation and timeouts |
+| [project-repair.mjs](../src/agent/project-repair.mjs) and [candidate-edits.mjs](../src/agent/candidate-edits.mjs) | Automatic project edits and user-reviewed child candidates |
+| [agent-chat.mjs](../src/api/agent-chat.mjs) and [journal.mjs](../src/api/journal.mjs) | Conversation persistence and searchable event records |
 
 Git is read at the resolved commit. Tree inventory and content loading are separate so batches can read known blob IDs and reject oversized content before loading. Temporary tar staging avoids holding the repository archive in memory. Candidate writes are checked against a workspace root. Repository symlinks are omitted and recorded where applicable. A retained ZIP is an artifact referenced by the run, not a second Git branch.
 

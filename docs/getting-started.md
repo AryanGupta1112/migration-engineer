@@ -2,7 +2,7 @@
 
 ## Install
 
-Use Node.js 24 and Git. Run the commands from the Migration Engineer checkout. Ollama is needed for model-assisted routes or repair. The bundled Express demo and deterministic compiler routes can run without it.
+Use Node.js 24 and Git. Run the commands from the Cipher checkout. Ollama is needed for model-assisted routes or repair. The bundled Express demo and deterministic compiler routes can run without it.
 
 ```powershell
 npm ci
@@ -18,8 +18,8 @@ Install a browser for browser verification with `npx playwright install chromium
 
 - **Overview** shows recent runs and model health. **Migrations** is where you inspect and start a run.
 - **Files**, **Project**, and **Dependencies** show conversion decisions, candidate files, build commands, and package changes.
-- **Verification**, **Agent Trace**, **Activity**, and **Journal** show test outcomes, checkpoints, current activity, and searchable records. **Compare** compares saved runs.
-- **Agent** supports general chat and context for a selected run. **Settings** controls local inference and repair budgets.
+- **Verification**, **Cipher Trace**, **Activity**, and **Journal** show test outcomes, checkpoints, current activity, and searchable records. **Compare** compares saved runs.
+- **Ask Cipher** supports general chat and context for a selected run. **Settings** controls local inference and repair budgets.
 
 ## Terminal and scripting
 
@@ -42,7 +42,7 @@ cd vscode-extension
 npx @vscode/vsce package --allow-missing-repository --skip-license
 ```
 
-Open your Git project in VS Code and run **Migration Engineer: Open Panel** from the Command Palette. On first use, point it at the absolute path to the engine's `cli.mjs`. Choose the pair, revision, and optional verification file, then inspect the plan or run and save a ZIP. **Plan migration** and **Run migration** also work as standalone commands through the task terminal.
+Open your Git project in VS Code and run **Cipher: Open Panel** from the Command Palette. On first use, point it at the absolute path to the engine's `cli.mjs`. Choose the pair, revision, and optional verification file, then inspect the plan or run and save a ZIP. **Plan migration** and **Run migration** also work as standalone commands through the task terminal.
 
 ## Local model setup
 

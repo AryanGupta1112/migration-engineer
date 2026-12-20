@@ -12,7 +12,7 @@
 | Gradle cannot resolve classes | Check JDK selection, dependency coordinates, repositories, and source sets. Spring Petclinic showed missing Maven dependency transfer. |
 | No Android emulator | Start the emulator, wait for boot, and run `adb devices`. Select the intended serial with `MIGRATION_EMULATOR`. |
 | Browser build passes but launch fails | Read page errors and the assertion details. An icon can render as SVG with no visible body text. Test an actual application interaction using configured browser steps. |
-| Run stopped after restart | Choose **Resume** for an interrupted job. Use **Agent Trace** to check its saved stage. Retry starts a fresh attempt. |
+| Run stopped after restart | Choose **Resume** for an interrupted job. Use **Cipher Trace** to check its saved stage. Retry starts a fresh attempt. |
 | VS Code command is missing | Install the VSIX or reload the VS Code window. Confirm the configured CLI path and Node on PATH. |
 | Terminal command is missing | Run `node cli.mjs ui` from the engine folder, or run `npm link` and check your npm executable path. |
 
@@ -23,10 +23,10 @@ npm test
 npm run build
 npm run demo
 npm run demo:repository
-node browser-flow-check.mjs
-node --test scale.test.mjs
+npm run check:browser
+npm run test:scale
 ```
 
-Run `node application-check.mjs --all` to exercise the small direction fixtures with the necessary tools installed. Run `node chat-edit-check.mjs` to exercise a candidate edit through Agent with local inference. These commands can start subprocesses and temporary servers. Some checks require npm packages, browser binaries, Gradle or Android tooling.
+Run `node scripts/checks/application-check.mjs --all` to exercise the small direction fixtures with the necessary tools installed. Run `node scripts/checks/chat-edit-check.mjs` to exercise a candidate edit through Agent with local inference. These commands can start subprocesses and temporary servers. Some checks require npm packages, browser binaries, Gradle or Android tooling.
 
 When reporting a failed migration, include the source and target, Git commit, scope, first failed command and its output, model and repair settings, and the check you expected to pass. Use the journal export for events. Avoid sharing credentials, private repository content, and private run databases.

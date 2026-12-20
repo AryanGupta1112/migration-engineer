@@ -1,8 +1,8 @@
-# Migration Engineer
+# <img src="vscode-extension/cipher.svg" width="38" alt=""> Cipher
 
-Migrate a committed repository into a separate candidate project. Inspect the migration plan, build the candidate with its target toolchain, and review the results and downloadable ZIP in a web dashboard, terminal, or VS Code.
+Cipher is a local migration agent. It turns a committed Git revision into a separate candidate project. Inspect the migration plan, build the candidate with its target toolchain, and review the results and downloadable ZIP in a web dashboard, terminal, or VS Code.
 
-Migration Engineer registers 34 directions across languages, server frameworks, web frameworks, and mobile targets. Express → Fastify has the established converter. Most other routes are experimental. A successful build or smoke check verifies only the exercised behavior. See [technology coverage](docs/technology-coverage.md) and the [public repository experiments](docs/repository-experiments.md) for concrete results.
+Cipher registers 34 directions across languages, server frameworks, web frameworks, and mobile targets. Express → Fastify has the established converter. Most other routes are experimental. A successful build or smoke check verifies only the exercised behavior. See [technology coverage](docs/technology-coverage.md) and the [public repository experiments](docs/repository-experiments.md) for concrete results.
 
 ## Install the engine
 
@@ -21,7 +21,7 @@ The bundled demo replays three HTTP requests against Express and Fastify. It nee
 
 | You want to use | Setup |
 | --- | --- |
-| AI conversion, repair, or Agent chat | Install and start Ollama. Run `ollama pull qwen2.5-coder:7b` and confirm the model with `ollama list`. |
+| AI conversion, repair, or Cipher chat | Install and start Ollama. Run `ollama pull qwen2.5-coder:7b` and confirm the model with `ollama list`. |
 | Browser verification | Run `npx playwright install chromium` from the engine checkout. |
 | Java or Kotlin builds | Install a compatible JDK and Gradle. See [toolchain configuration](docs/getting-started.md). |
 | Android builds and runtime checks | Install the Android SDK and `adb`. Boot an emulator before running a native runtime check. |
@@ -31,12 +31,15 @@ The bundled demo replays three HTTP requests against Express and Fastify. It nee
 
 | Interface | Use it for |
 | --- | --- |
-| [Browser dashboard](#browser-dashboard) | Saved runs, editable plans, diffs, Agent chat, and verification history |
+| [Browser dashboard](#browser-dashboard) | Saved runs, editable plans, diffs, Cipher chat, and verification history |
 | [Guided terminal](#guided-terminal) | Interactive setup with keyboard controls and live progress |
 | [Scriptable CLI](#scriptable-cli) | Repeatable commands, JSON output, and automation |
 | [VS Code extension](#vs-code-extension) | Plan, run, and review a migration in the editor |
 
 ### Browser dashboard
+
+The Cipher portrait at `/` uses WebGL 2. Bookmark `/overview` to skip it, or open any tab directly, such as `/migrations`, `/agent`, or `/agent-trace`. Move the pointer or drag to steer the light. Click, tap, or press **Enter** to open Cipher Overview, including while the model is loading. The portrait, fonts, and renderer are served locally. Reduced motion skips assembly and stops the automatic movement.
+
 
 1. From the engine checkout, run `npm start`. Keep that terminal open while using the dashboard.
 2. Open [http://127.0.0.1:4317](http://127.0.0.1:4317). Go to **Migrations** and select **Local repository**.
@@ -44,7 +47,7 @@ The bundled demo replays three HTTP requests against Express and Fastify. It nee
 4. Choose **Inspect revision** and review the proposed files. Optionally choose an application root and enter browser or HTTP verification steps appropriate to the target.
 5. Choose **Run migration**. Open **Verification** or **Journal** for command output. Use **Candidate ZIP** in the run inspector or **Download ZIP** in **Project** to save the candidate.
 
-Use **Settings** to check Ollama health or configure a local OpenAI-compatible gateway. Use **Agent** to discuss a saved run or review a proposed candidate edit. See [migration and verification](docs/migration-and-verification.md) for selecting scope, writing checks, and recovering interrupted runs.
+Use **Settings** to check Ollama health or configure a local OpenAI-compatible gateway. Use **Ask Cipher** to discuss a saved run or review a proposed candidate edit. See [migration and verification](docs/migration-and-verification.md) for selecting scope, writing checks, and recovering interrupted runs.
 
 ### Guided terminal
 
@@ -90,22 +93,37 @@ code --install-extension migration-engineer.vsix
 You can also install the resulting file using **Extensions: Install from VSIX…** in VS Code.
 
 1. Open the **source repository** in VS Code with **File → Open Folder**.
-2. Press **Ctrl+Shift+P** and run **Migration Engineer: Open Panel**. Select the source workspace folder if prompted.
+2. Press **Ctrl+Shift+P** and run **Cipher: Open Panel**. Select the source workspace folder if prompted.
 3. On first use, enter the absolute path to the engine's `cli.mjs`, for example `C:\projects\migration-engineer\cli.mjs`. This is the file in your **engine checkout**.
 4. Choose a pair and revision. Click **Inspect plan** to see the files. Attach a verification JSON file if needed.
 5. Click **Run migration**, choose a ZIP destination, and follow the build and runtime results in the panel.
 
-If the command is missing after installation, run **Developer: Reload Window**. You can also use **Migration Engineer: Plan migration** and **Migration Engineer: Run migration** to launch VS Code tasks. See the [extension guide](vscode-extension/README.md).
+If the command is missing after installation, run **Developer: Reload Window**. You can also use **Cipher: Plan migration** and **Cipher: Run migration** to launch VS Code tasks. See the [extension guide](vscode-extension/README.md).
 
 ## What you get
 
 - A per-file plan, conversion diffs, project and dependency changes, logs, and verification outcomes.
 - A ZIP with the generated target project, including useful partial candidates when available.
 - Bounded automatic repairs that can inspect and edit multiple candidate files after supported build failures.
-- An Agent conversation for run questions and reviewed edits that produce a separate candidate.
+- A Cipher conversation for run questions and reviewed edits that produce a separate candidate.
 - Saved dashboard history with pause, resume, retry, and an exportable journal.
 
 The dashboard is a local service. Build and test commands can execute repository scripts. Use trusted inputs and inspect candidates before adopting them.
+
+## Project layout
+
+The [source guide](docs/project-layout.md) maps each interface to its implementation and lists the checks to run after a change.
+
+| Directory | Contents |
+| --- | --- |
+| `src/web/` | React dashboard, WebGL intro and styles |
+| `src/api/`, `src/cli/`, `src/shared/` | HTTP features, terminal UI and dashboard routes |
+| `src/engine/`, `src/agent/` | Migration adapters, application assembly, model clients and repairs |
+| `src/runtime/`, `src/workflow/` | Candidate isolation, subprocesses, checkpointing and telemetry |
+| `scripts/`, `tests/` | Demos, manual checks and automated regressions |
+| `fixture/`, `demo-repository/` | Single-file and multi-file Express examples |
+| `public/`, `vscode-extension/` | Locally served assets and the standalone VS Code extension |
+
 
 ## Documentation
 
