@@ -1,0 +1,40 @@
+{
+  "name": "migration-engineer",
+  "displayName": "Migration Engineer",
+  "description": "Plan and run local repository migrations from VS Code.",
+  "publisher": "nightshift-local",
+  "version": "0.2.0",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "main": "./extension.cjs",
+  "categories": [
+    "Other"
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "command": "migrationEngineer.open",
+        "title": "Migration Engineer: Open Panel"
+      },
+      {
+        "command": "migrationEngineer.plan",
+        "title": "Migration Engineer: Plan migration"
+      },
+      {
+        "command": "migrationEngineer.run",
+        "title": "Migration Engineer: Run migration"
+      }
+    ],
+    "configuration": {
+      "title": "Migration Engineer",
+      "properties": {
+        "migrationEngineer.cliPath": {
+          "type": "string",
+          "default": "",
+          "description": "Absolute path to Migration Engineer cli.mjs"
+        }
+      }
+    }
+  }
+}
