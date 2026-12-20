@@ -1,4 +1,4 @@
-import { runMigration } from './run.mjs';
+import { runMigration } from '../src/engine/demo-migration.mjs';
 
 const result = await runMigration();
 for (const check of result.checks) {

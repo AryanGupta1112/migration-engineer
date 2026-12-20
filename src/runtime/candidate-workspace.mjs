@@ -1,4 +1,4 @@
-import {runProcess} from './process.mjs';
+import {runProcess} from './subprocess.mjs';
 import {tmpdir} from 'node:os';
 import {join,resolve,sep,basename,dirname} from 'node:path';
 import {mkdtemp,writeFile,mkdir,lstat,realpath,rm,readdir,stat} from 'node:fs/promises';

@@ -1,17 +1,18 @@
-import {journal} from './journal.mjs';
-import {installChat} from './agent-chat.mjs';
+import {routes} from './src/shared/routes.mjs';
+import {journal} from './src/api/journal.mjs';
+import {installChat} from './src/api/agent-chat.mjs';
 import Fastify from 'fastify';
 import serve from '@fastify/static';
 import { DatabaseSync } from 'node:sqlite';
 import { fileURLToPath } from 'node:url';
 import { basename } from 'node:path';
 import { createReadStream } from 'node:fs';
-import { runMigration } from './run.mjs';
-import { planRepository, MAX_SOURCE_FILES } from './repository.mjs';
-import { clearWorkflowThread, readWorkflowHistory } from './workflow.mjs';
-import { cleanupAbandonedCandidates, removeCandidateArchive } from './candidate.mjs';
-import { telemetryStatus, shutdownTelemetry } from './telemetry.mjs';
-import { getMigrationAdapter, listMigrationAdapters, listTechnologyOptions } from './migration-adapters.mjs';
+import { runMigration } from './src/engine/demo-migration.mjs';
+import { planRepository, MAX_SOURCE_FILES } from './src/engine/repository.mjs';
+import { clearWorkflowThread, readWorkflowHistory } from './src/workflow/langgraph-workflow.mjs';
+import { cleanupAbandonedCandidates, removeCandidateArchive } from './src/runtime/candidate-workspace.mjs';
+import { telemetryStatus, shutdownTelemetry } from './src/workflow/telemetry.mjs';
+import { getMigrationAdapter, listMigrationAdapters, listTechnologyOptions } from './src/engine/migration-adapters.mjs';
 
 const databasePath = process.env.MIGRATION_DB || fileURLToPath(new URL('./runs.sqlite', import.meta.url));
 const checkpointPath = process.env.MIGRATION_CHECKPOINT_DB || databasePath + '.langgraph.sqlite';
@@ -34,6 +35,10 @@ if(settings.modelProvider==='ollama'){process.env.OLLAMA_MODEL=settings.ollamaMo
 else{process.env.MIGRATION_MODEL=settings.litellmModel;process.env.MIGRATION_MODEL_BASE_URL=settings.litellmEndpoint;}
 const app = Fastify({ bodyLimit: 2 * 1024 * 1024 });
 await app.register(serve, { root: fileURLToPath(new URL('./dist', import.meta.url)) });
+// Serve the dashboard only for known pages. Missing assets and API paths stay 404s.
+for (const path of Object.values(routes)) {
+  app.get(path, (_, reply) => reply.sendFile('index.html'));
+}
 const log=journal(db,app);
 installChat(app,db,log,startJob);
 const jobs = new Map();
@@ -111,7 +116,7 @@ app.get('/api/runs/:id/trace', async (req,reply) => {
   if(!row)return reply.code(404).send({message:'Run not found.'});
   const run=JSON.parse(row.record);
   if(!run.workflowThreadId)return reply.code(404).send({message:'This run has no workflow checkpoints.'});
-  try{const {readOmegaWorkflowHistory}=await import('./omega-workflow.mjs');return {threadId:run.workflowThreadId,checkpoints:await readWorkflowHistory(run.workflowThreadId,checkpointPath),omegaCheckpoints:await readOmegaWorkflowHistory(run.workflowThreadId,checkpointPath)};}
+  try{const {readOmegaWorkflowHistory}=await import('./src/workflow/omega-workflow.mjs');return {threadId:run.workflowThreadId,checkpoints:await readWorkflowHistory(run.workflowThreadId,checkpointPath),omegaCheckpoints:await readOmegaWorkflowHistory(run.workflowThreadId,checkpointPath)};}
   catch(error){return reply.code(500).send({message:'Could not read workflow checkpoints: '+error.message});}
 });
 app.get('/api/runs/:id/events', (req,reply) => {
@@ -179,7 +184,7 @@ app.delete('/api/runs/:id', async (req,reply)=>{
   const id=Number(req.params.id);
   if(activeJob?.id===id)return reply.code(409).send({message:'Stop the active run before clearing it.'});
   const previous=db.prepare('SELECT record FROM runs WHERE id=?').get(id);
-  if(previous){const record=JSON.parse(previous.record);if(record.workflowThreadId){const {clearOmegaWorkflowHistory}=await import('./omega-workflow.mjs');clearOmegaWorkflowHistory(record.workflowThreadId,checkpointPath);await clearWorkflowThread(record.workflowThreadId,checkpointPath);}}
+  if(previous){const record=JSON.parse(previous.record);if(record.workflowThreadId){const {clearOmegaWorkflowHistory}=await import('./src/workflow/omega-workflow.mjs');clearOmegaWorkflowHistory(record.workflowThreadId,checkpointPath);await clearWorkflowThread(record.workflowThreadId,checkpointPath);}}
   const result=db.prepare('DELETE FROM runs WHERE id=?').run(id);jobs.delete(id);db.prepare('DELETE FROM revision_sources WHERE run=?').run(id);db.prepare('UPDATE proposals SET child=NULL WHERE child=?').run(id);db.prepare('DELETE FROM events WHERE run=?').run(id);
   if(previous){const archive=JSON.parse(previous.record).candidateArchive;const reused=archive&&db.prepare('SELECT 1 FROM runs WHERE record LIKE ? LIMIT 1').get('%'+archive.replaceAll('%','\\%')+'%');if(archive&&!reused)await removeCandidateArchive(archive);}
   return result.changes?{ok:true}:reply.code(404).send({message:'Run not found.'});
@@ -216,7 +221,7 @@ async function startJob(reply, input, {existing=null,resumeGraph=false}={}) {
       job.status='Running';job.phase='Inspecting committed source';job.progress=10;save(job);
       let result;
       if(input.directory){
-        const {runOmegaMigrationWorkflow}=await import('./omega-workflow.mjs');
+        const {runOmegaMigrationWorkflow}=await import('./src/workflow/omega-workflow.mjs');
         const state=await runOmegaMigrationWorkflow(input,{threadId:job.workflowThreadId,checkpointPath,onStage:checkpoint,resume:resumeGraph,signal:job.controller.signal});
         result=state.result;
         log(job.id,'Plan',state.plan.commit,state.plan);
@@ -261,4 +266,4 @@ app.post('/api/plan',async(req,reply)=>{
 });
 app.addHook('onClose',async()=>{await shutdownTelemetry();db.close();});
 await app.listen({host:'127.0.0.1',port:Number(process.env.PORT||4317)});
-console.log('Migration Engineer at',app.listeningOrigin);
+console.log('Cipher dashboard at',app.listeningOrigin);

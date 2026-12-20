@@ -8,7 +8,7 @@ import {spawn,execFileSync} from 'node:child_process';
 test('local API streams a repository run and serves output and candidate archive',async t=>{
  const root=await mkdtemp(join(tmpdir(),'migration-api-'));
  const repo=join(root,'source');await (await import('node:fs/promises')).mkdir(repo);
- const source=await readFile(new URL('./fixture/app.mjs',import.meta.url),'utf8');
+ const source=await readFile(new URL('../fixture/app.mjs',import.meta.url),'utf8');
  await writeFile(join(repo,'app.mjs'),source);
  const git=(...args)=>execFileSync('git',args,{cwd:repo,stdio:'ignore'});
  git('init','--quiet');git('add','app.mjs');git('-c','user.name=Test','-c','user.email=test@example.invalid','commit','-qm','fixture');

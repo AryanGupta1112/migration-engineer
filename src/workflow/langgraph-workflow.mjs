@@ -1,8 +1,8 @@
 import { Annotation, StateGraph, START, END } from '@langchain/langgraph';
 import { SqliteSaver } from '@langchain/langgraph-checkpoint-sqlite';
-import { inspectRepository, planRepository, convertRepository } from './repository.mjs';
+import { inspectRepository, planRepository, convertRepository } from '../engine/repository.mjs';
 import { traceStage } from './telemetry.mjs';
-import { getMigrationAdapter } from './migration-adapters.mjs';
+import { getMigrationAdapter } from '../engine/migration-adapters.mjs';
 
 function adapterFor(input) {
   const adapter = getMigrationAdapter(input.sourceTechnology || 'express', input.targetTechnology || 'fastify');

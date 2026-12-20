@@ -2,7 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import Fastify from 'fastify';
 import {DatabaseSync} from 'node:sqlite';
-import {installChat} from './agent-chat.mjs';
+import {installChat} from '../src/api/agent-chat.mjs';
 import {createServer} from 'node:http';
 test('conversation stores replies, includes run context, cancels, and recovers interrupted requests',async t=>{
  const db=new DatabaseSync(':memory:');db.exec('CREATE TABLE runs(id INTEGER PRIMARY KEY,record TEXT)');

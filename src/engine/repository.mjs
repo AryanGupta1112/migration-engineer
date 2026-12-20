@@ -1,13 +1,13 @@
 import {isDeepStrictEqual} from 'node:util';
-import {runProcess} from './process.mjs';
+import {runProcess} from '../runtime/subprocess.mjs';
 import {basename,isAbsolute,join,resolve,sep,dirname}from'node:path';
 import{mkdtemp,realpath,rm,writeFile,mkdir,readFile,lstat}from'node:fs/promises';
 import{tmpdir}from'node:os';
 import{pathToFileURL,fileURLToPath}from'node:url';
 import{diffLines}from'diff';
-import{migrate}from'./transform.mjs';
-import{proposeMigration,proposeTechnologyMigration,proposeRepair}from'./model.mjs';
-import{buildCandidate,finishCandidate}from'./candidate.mjs';
+import{migrate}from'./express-to-fastify.mjs';
+import{proposeMigration,proposeTechnologyMigration,proposeRepair}from'../agent/model.mjs';
+import{buildCandidate,finishCandidate}from'../runtime/candidate-workspace.mjs';
 const exec=runProcess;
 const isExpressModule=content=>content.includes('express')||(/\bfunction\s+\w+\s*\([^)]*\breq\s*,\s*res\s*,\s*next\s*\)/.test(content)&&/\bres\.(?:status|json|send)\s*\(/.test(content));
 const frameworkPatterns={koa:/from\s*['"]koa['"]|require\s*\(\s*['"]koa['"]\s*\)|from\s*['"]@koa\/router['"]|require\s*\(\s*['"]@koa\/router['"]\s*\)/,hapi:/from\s*['"]@hapi\/hapi['"]|require\s*\(\s*['"]@hapi\/hapi['"]\s*\)/};
@@ -191,7 +191,7 @@ async function verifyCandidate({cwd,commit,entry,output,scenarios,candidatePath,
    if(modulesReady&&Object.entries(originalDeps).every(([name])=>name in candidateDeps)){await fs.symlink(candidateModules,join(baseRoot,'node_modules'),'junction');baselineInstall.output='Reused the isolated candidate dependency set, which contains every baseline dependency.';}
    else {const manager=await selectPackageManager(baseRoot,originalPkg),install=installCommand(manager,originalPkg.packageManager),args=install.slice(1),npmCli=join(dirname(process.execPath),'node_modules','npm','bin','npm-cli.js');const installed=process.platform==='win32'&&manager==='npm'?await exec(process.execPath,[npmCli,...args],{cwd:baseRoot,timeout:600000,maxBuffer:6*1024*1024,signal}):await exec(manager,args,{cwd:baseRoot,timeout:600000,maxBuffer:6*1024*1024,signal});baselineInstall={command:'baseline '+manager+' '+args.join(' '),passed:true,output:installed.stdout.slice(-6000)};}
   }catch(error){baselineInstall={command:'baseline dependency install',passed:false,output:(error.stdout||'')+'\n'+(error.stderr||error.message)};return {checks:[{path:entry,method:'BASELINE',passed:false,error:'Baseline dependency install failed.'}],installStep:baselineInstall};}
-  let dependencyRoot=join(candidatePath,'node_modules');try{await fs.access(dependencyRoot);}catch{dependencyRoot=join(dirname(fileURLToPath(import.meta.url)),'node_modules');}if(!await fs.access(join(baseRoot,'node_modules')).then(()=>true,()=>false))await fs.symlink(dependencyRoot,join(baseRoot,'node_modules'),'junction');await fs.symlink(dependencyRoot,join(scratch,'node_modules'),'junction');
+  let dependencyRoot=join(candidatePath,'node_modules');try{await fs.access(dependencyRoot);}catch{dependencyRoot=join(dirname(fileURLToPath(import.meta.url)), '../../node_modules');}if(!await fs.access(join(baseRoot,'node_modules')).then(()=>true,()=>false))await fs.symlink(dependencyRoot,join(baseRoot,'node_modules'),'junction');await fs.symlink(dependencyRoot,join(scratch,'node_modules'),'junction');
   baseline=(await import(pathToFileURL(resolve(baseRoot,entry)).href+'?run='+Date.now())).default;candidate=(await import(pathToFileURL(resolve(candidatePath,entry)).href+'?run='+Date.now())).default;
   if((!baseline?.listen&&!baseline?.inject)||!candidate?.inject)throw Error('The source app must export an injectable server or an app with listen(), and the candidate must export a Fastify app.');
   if(!baseline.inject&&baseline.listen)server=await new Promise((ok,no)=>{const s=baseline.listen(0,'127.0.0.1',()=>ok(s));s.once('error',no)});

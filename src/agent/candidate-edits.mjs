@@ -1,6 +1,6 @@
 import {diffLines} from 'diff';
 import {complete} from './model.mjs';
-import {validateModule} from './modules.mjs';
+import {validateModule} from '../engine/module-migration.mjs';
 
 function currentText(item){
  return item.changes.filter(c=>!c.removed).map(c=>c.value).join('');

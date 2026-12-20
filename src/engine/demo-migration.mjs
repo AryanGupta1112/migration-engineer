@@ -4,14 +4,14 @@ import { join } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
 import { diffLines } from 'diff';
 import request from 'supertest';
-import baseline from './fixture/app.mjs';
-import { migrate } from './transform.mjs';
+import baseline from '../../fixture/app.mjs';
+import { migrate } from './express-to-fastify.mjs';
 
 export async function runMigration() {
-  const source = await readFile(new URL('./fixture/app.mjs', import.meta.url), 'utf8');
+  const source = await readFile(new URL('../../fixture/app.mjs', import.meta.url), 'utf8');
   const output = migrate(source);
   const changes = diffLines(source, output);
-  const scratch = await mkdtemp(new URL('./.demo-', import.meta.url));
+  const scratch = await mkdtemp(new URL('../../.demo-', import.meta.url));
   const file = join(scratch, 'app.mjs');
   const checks = [];
   let candidate;

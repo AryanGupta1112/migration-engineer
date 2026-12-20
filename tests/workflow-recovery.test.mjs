@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { runMigrationWorkflow } from './workflow.mjs';
+import { runMigrationWorkflow } from '../src/workflow/langgraph-workflow.mjs';
 
 test('LangGraph SQLite checkpoint resumes the failed node without replaying completed nodes', async t => {
   const directory=await mkdtemp(join(tmpdir(),'migration-graph-'));

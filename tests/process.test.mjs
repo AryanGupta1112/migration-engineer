@@ -3,7 +3,7 @@ import assert from'node:assert/strict';
 import{mkdtemp,rm,access}from'node:fs/promises';
 import{join}from'node:path';
 import{tmpdir}from'node:os';
-import{runProcess}from'./process.mjs';
+import{runProcess}from'../src/runtime/subprocess.mjs';
 
 test('aborting a command terminates its descendant process tree',async t=>{
  const directory=await mkdtemp(join(tmpdir(),'migration-process-')),marker=join(directory,'survived.txt');

@@ -4,8 +4,8 @@ import {mkdtemp,mkdir,writeFile,rm,readFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {execFileSync} from 'node:child_process';
-import {migrateModules,planModules} from './modules.mjs';
-import {removeCandidateArchive} from './candidate.mjs';
+import {migrateModules,planModules} from '../src/engine/module-migration.mjs';
+import {removeCandidateArchive} from '../src/runtime/candidate-workspace.mjs';
 
 test('a scoped 256-module migration preserves imports and executes the candidate',async()=>{
  const directory=await mkdtemp(join(tmpdir(),'scale-chain-'));

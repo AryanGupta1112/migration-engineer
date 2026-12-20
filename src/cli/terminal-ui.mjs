@@ -45,7 +45,7 @@ function choose(title,options,stage,details=[]){
      const start=Math.max(0,Math.min(selected-Math.floor(size/2),visible.length-size));
      const cat=cats[reduced?0:frame%cats.length];
      const speech=limit(reduced?line:line.slice(0,12+frame++*12),width);
-     const lines=[red(cat[0])+'  '+red('MIGRATION ENGINEER'),red(cat[1])+'  '+faint('Local migration console'),red(cat[2]),
+     const lines=[red(cat[0])+'  '+red('CIPHER'),red(cat[1])+'  '+faint('Local migration agent'),red(cat[2]),
        color('3;31',speech),faint('─'.repeat(width)),color('1',limit(title,width)),...summary.map(s=>faint(limit(s,width))),
        ...(filtering||query?[faint('Filter  ')+limit(query+'_',width-8)]:[]),
        ...(!visible.length?[faint('  No matches')]:visible.slice(start,start+size).map((label,i)=>start+i===selected?red('  > '+limit(label,width-4)):'    '+limit(label,width-4))),
@@ -95,7 +95,7 @@ export async function terminalUI(pairs){
    const controller=new AbortController();
    prompt.once('SIGINT',()=>controller.abort());
    try{
-     console.log('\n'+red('MIGRATION ENGINEER')+'  '+title);
+     console.log('\n'+red('CIPHER')+'  '+title);
      console.log(faint(hint+'\nEnter accepts the default ? /back returns to the previous step.'));
      let current=initial;
      for(;;){
@@ -205,7 +205,7 @@ export async function terminalUI(pairs){
  const running=action==='Run migration';
  console.log('\n'+red('ACTIVITY')+'\n'+color('3;31',pick(dialogue.work))+'\n'+faint('─'.repeat(Math.min(60,(out.columns||80)-1))));
  await new Promise((resolve,reject)=>{
-   const child=spawn(process.execPath,[fileURLToPath(new URL('./cli.mjs',import.meta.url)),...args,'--human'],{stdio:['ignore','pipe','pipe','ipc']});
+   const child=spawn(process.execPath,[fileURLToPath(new URL('../../cli.mjs',import.meta.url)),...args,'--human'],{stdio:['ignore','pipe','pipe','ipc']});
    let tick=0,phase=action;
    const started=Date.now();
    const clear=()=>out.write('\r\x1b[2K');

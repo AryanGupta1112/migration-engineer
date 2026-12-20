@@ -2,12 +2,12 @@ import {dirname,join} from 'node:path';
 import {cp,mkdtemp,rm} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {fileURLToPath} from 'node:url';
-import {convertRepository} from './repository.mjs';
-import {runProcess} from './process.mjs';
+import {convertRepository} from '../src/engine/repository.mjs';
+import {runProcess} from '../src/runtime/subprocess.mjs';
 
 const directory=await mkdtemp(join(tmpdir(),'migration-demo-repo-'));
 try{
-const source=fileURLToPath(new URL('./demo-repository',import.meta.url));
+const source=fileURLToPath(new URL('../demo-repository',import.meta.url));
 await cp(source,directory,{recursive:true,filter:path=>!path.split(/[\\/]/).some(part=>part==='.git'||part==='node_modules')});
 const git=(...args)=>runProcess('git',args,{cwd:directory,timeout:15000});
 await git('init','-q');

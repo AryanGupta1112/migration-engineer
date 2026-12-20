@@ -1,4 +1,4 @@
-import {modulePairs,inspectModules,planModules,migrateModules,validateModule} from './modules.mjs';
+import {modulePairs,inspectModules,planModules,migrateModules,validateModule} from './module-migration.mjs';
 /**
  * Technology migration registry.
  *

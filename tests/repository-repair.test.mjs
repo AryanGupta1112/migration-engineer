@@ -5,7 +5,7 @@ import{tmpdir}from'node:os';
 import{join,dirname}from'node:path';
 import{execFileSync}from'node:child_process';
 import{createServer}from'node:http';
-import{convertRepository}from'./repository.mjs';
+import{convertRepository}from'../src/engine/repository.mjs';
 
 test('bounded repair feeds real test failure to the model, persists attempts and reruns the failed stage',async t=>{
  const directory=await mkdtemp(join(tmpdir(),'migration-repair-'));

@@ -1,6 +1,6 @@
 import j from 'jscodeshift';
 
-import { localCompletion } from './local-model.mjs';
+import { localCompletion } from './ollama.mjs';
 
 async function gatewayCompletion(messages,signal) {
   const endpoint = process.env.MIGRATION_MODEL_BASE_URL;

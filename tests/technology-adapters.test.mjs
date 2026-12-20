@@ -4,10 +4,10 @@ import { mkdtemp, mkdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { execFileSync } from 'node:child_process';
-import { listMigrationAdapters, listTechnologyOptions } from './migration-adapters.mjs';
-import { planRepository } from './repository.mjs';
+import { listMigrationAdapters, listTechnologyOptions } from '../src/engine/migration-adapters.mjs';
+import { planRepository } from '../src/engine/repository.mjs';
 import { createServer } from 'node:http';
-import { proposeTechnologyMigration } from './model.mjs';
+import { proposeTechnologyMigration } from '../src/agent/model.mjs';
 
 test('technology catalog separates broad technologies from implemented migration pairs', async () => {
   const catalog = listTechnologyOptions();
@@ -56,8 +56,8 @@ test('pair-specific model output must parse and import the selected target frame
   assert.match(output, /from ['"]fastify['"]/);
 });
 
-import {migrateModules,validateModule} from './modules.mjs';
-import {removeCandidateArchive} from './candidate.mjs';
+import {migrateModules,validateModule} from '../src/engine/module-migration.mjs';
+import {removeCandidateArchive} from '../src/runtime/candidate-workspace.mjs';
 
 test('language candidates preserve originals, erase TS types, and keep nested JSX paths',async t=>{
  const directory=await mkdtemp(join(tmpdir(),'migration-language-'));

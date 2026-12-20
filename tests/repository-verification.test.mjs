@@ -9,9 +9,9 @@ import { isDeepStrictEqual } from 'node:util';
 import Fastify from 'fastify';
 import express from 'express';
 import { request } from 'undici';
-import { migrate } from './transform.mjs';
+import { migrate } from '../src/engine/express-to-fastify.mjs';
 
-import { proposeMigration } from './model.mjs';
+import { proposeMigration } from '../src/agent/model.mjs';
 
 const execute = promisify(execFile);
 export async function convertRepository({ directory, revision = 'HEAD', entry, useModel = false, scenarios = [] }) {
@@ -69,7 +69,7 @@ async function verifyCandidate({ cwd, entry, source, output, scenarios }) {
     const specifier = pathToFileURL(relative).href + '?baseline=' + Date.now();
     await writeFile(join(scratch, 'package.json'), JSON.stringify({ type: 'module' }));
     const fs = await import('node:fs/promises');
-    await fs.symlink(join(dirname(fileURLToPath(import.meta.url)), 'node_modules'), join(scratch, 'node_modules'), 'junction');
+    await fs.symlink(join(dirname(fileURLToPath(import.meta.url)), '../node_modules'), join(scratch, 'node_modules'), 'junction');
     baseline = (await import(specifier)).default;
     candidate = (await import(appPath)).default;
     if (!baseline || typeof baseline.listen !== 'function' || !candidate || typeof candidate.inject !== 'function') {

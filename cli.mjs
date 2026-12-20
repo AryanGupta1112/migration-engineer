@@ -3,8 +3,8 @@ import {parseArgs} from 'node:util';
 import {resolve} from 'node:path';
 import {readFile,copyFile} from 'node:fs/promises';
 import {constants} from 'node:fs';
-import {getMigrationAdapter,listMigrationAdapters} from './migration-adapters.mjs';
-import * as repository from './repository.mjs';
+import {getMigrationAdapter,listMigrationAdapters} from './src/engine/migration-adapters.mjs';
+import * as repository from './src/engine/repository.mjs';
 try{
  const {positionals,values}=parseArgs({allowPositionals:true,options:{
    from:{type:'string'},to:{type:'string'},repo:{type:'string'},revision:{type:'string'},entry:{type:'string'},scope:{type:'string'},
@@ -14,12 +14,12 @@ try{
  const [command]=positionals;
  if(command==='ui'||(!command&&process.stdin.isTTY)){
    if(!process.stdin.isTTY)throw Error('The terminal interface requires an interactive terminal.');
-   const {terminalUI}=await import('./terminal-ui.mjs');
+   const {terminalUI}=await import('./src/cli/terminal-ui.mjs');
    await terminalUI(listMigrationAdapters());
  }else if(command==='pairs'){
    const pairs=listMigrationAdapters().map(({source,target,maturity})=>({source,target,maturity}));
    if(values.json)console.log(JSON.stringify(pairs));
-   else console.table(pairs);
+   else {console.log('Cipher · Migration pairs');console.table(pairs);}
  }
  else if(['plan','run'].includes(command)){
    const adapter=getMigrationAdapter(values.from,values.to);
@@ -58,6 +58,6 @@ try{
      }else console.log(JSON.stringify({status:result.status,error:result.error,archive,checks:result.checks,failures:result.failures,steps:result.build?.steps},null,2));
      if(['Failed','Blocked','Partial'].includes(result.status))process.exitCode=1;
    }
- }else console.log('migration-engineer pairs\nmigration-engineer plan|run --from typescript --to javascript --repo . [--output candidate.zip]');
+ }else console.log('Cipher · Local migration agent\nmigration-engineer ui\nmigration-engineer pairs\nmigration-engineer plan|run --from typescript --to javascript --repo . [--output candidate.zip]');
 }catch(error){console.error(error.message);process.exitCode=1}
 

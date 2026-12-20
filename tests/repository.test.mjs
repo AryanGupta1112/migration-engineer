@@ -5,14 +5,14 @@ import { mkdtemp, readFile, writeFile, rm } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
-import { convertRepository } from './repository.mjs';
+import { convertRepository } from '../src/engine/repository.mjs';
 
 test('conversion uses committed bytes and labels model output as unverified', async t => {
   const dir = await mkdtemp(join(tmpdir(), 'migration-test-'));
   t.after(() => rm(dir, {recursive:true,force:true}));
   const git = (...args) => execFileSync('git', args, {cwd:dir});
   git('init','--quiet');
-  const source = await readFile(new URL('./fixture/app.mjs',import.meta.url),'utf8');
+  const source = await readFile(new URL('../fixture/app.mjs',import.meta.url),'utf8');
   const path = join(dir,'app.mjs');
   await writeFile(path,source);
   git('add','app.mjs');

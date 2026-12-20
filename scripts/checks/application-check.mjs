@@ -2,8 +2,8 @@ import {mkdtemp,writeFile,rm} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {execFileSync} from 'node:child_process';
-import {getMigrationAdapter,listMigrationAdapters} from './migration-adapters.mjs';
-import {removeCandidateArchive} from './candidate.mjs';
+import {getMigrationAdapter,listMigrationAdapters} from '../../src/engine/migration-adapters.mjs';
+import {removeCandidateArchive} from '../../src/runtime/candidate-workspace.mjs';
 const directory=await mkdtemp(join(tmpdir(),'app-check-'));
 const sources={
  express:['server.mjs',"import express from 'express'; const app=express(); app.get('/hello',(req,res)=>res.json({text:'Hello'})); export default app;"],
@@ -33,7 +33,7 @@ try{
  if(targetTechnology==='fastify')await writeFile(join(directory,'package.json'),JSON.stringify({name:'example',private:true,type:'module',dependencies:{[sourceTechnology==='hapi'?'@hapi/hapi':sourceTechnology]:({hapi:'^21',koa:'^3',express:'^5'})[sourceTechnology]}}));git('add','.');git('-c','user.name=Test','-c','user.email=test@example.org','commit','--allow-empty','-qm','sample');
  const adapter=getMigrationAdapter(sourceTechnology,targetTechnology);
  const input={directory,sourceTechnology,targetTechnology,entry:sources[sourceTechnology][0],expectedText:'Hello',scenarios:targetTechnology==='fastify'?[{path:'/hello'}]:[],onProgress:console.log};
- const result=await adapter.migrate(await import('./repository.mjs'),input);
+ const result=await adapter.migrate(await import('../../src/engine/repository.mjs'),input);
  console.log(pair,result.status,result.error,result.build?.steps.filter(s=>!s.passed).map(s=>s.output.slice(-1600)),result.checks);
  if(result.candidateArchive)await removeCandidateArchive(result.candidateArchive);
  if(!result.build?.passed||!result.checks.length||result.checks.some(c=>!c.passed)||result.failures?.length)process.exitCode=1;

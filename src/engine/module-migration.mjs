@@ -3,8 +3,8 @@ import {parse as parseVue,compileScript,compileTemplate} from '@vue/compiler-sfc
 import {basename} from 'node:path';
 import {diffLines} from 'diff';
 import {inspectSource} from './repository.mjs';
-import {complete} from './model.mjs';
-import {buildCandidate,finishCandidate,removeCandidateArchive} from './candidate.mjs';
+import {complete} from '../agent/model.mjs';
+import {buildCandidate,finishCandidate,removeCandidateArchive} from '../runtime/candidate-workspace.mjs';
 
 const components=['react','nextjs','vue','angular','react-native'];
 const both=group=>group.flatMap(a=>group.filter(b=>a!==b).map(b=>[a,b]));
@@ -181,7 +181,7 @@ export async function migrateModules(input){
  if(!changes.length)return {...result,status:'Blocked',error:failures[0]?.error||'No matching modules selected'};
  const primary=changes[0];
  if(input.application){
-   const {assemble}=await import('./application.mjs');
+   const {assemble}=await import('./assemble-application.mjs');
    const build=(attemptSignal=input.signal)=>assemble({...input,signal:attemptSignal},plan,structuredClone(result),changes);
    let app=await build();
    const limit=Math.min(5,input.maxRepairAttempts??2);

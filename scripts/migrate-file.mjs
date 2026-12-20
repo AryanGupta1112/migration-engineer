@@ -1,5 +1,5 @@
 import { readFile, writeFile } from 'node:fs/promises';
-import { migrate } from './transform.mjs';
+import { migrate } from '../src/engine/express-to-fastify.mjs';
 
 try {
   const [input, output] = process.argv.slice(2);

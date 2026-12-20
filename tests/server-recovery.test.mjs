@@ -4,14 +4,14 @@ import {mkdtemp,rm,writeFile}from'node:fs/promises';
 import {join}from'node:path';
 import {tmpdir}from'node:os';
 import {execFileSync}from'node:child_process';
-import {inspectRepository,planRepository}from'./repository.mjs';
-import {runMigrationWorkflow}from'./workflow.mjs';
+import {inspectRepository,planRepository}from'../src/engine/repository.mjs';
+import {runMigrationWorkflow}from'../src/workflow/langgraph-workflow.mjs';
 
 test('server recovers an interrupted job and resumes the last LangGraph checkpoint',async t=>{
  const directory=await mkdtemp(join(tmpdir(),'migration-server-'));
  const db=join(directory,'runs.sqlite');
  const repository=join(directory,'source');await (await import('node:fs/promises')).mkdir(repository);
- const appSource=await (await import('node:fs/promises')).readFile(new URL('./fixture/app.mjs',import.meta.url),'utf8');await writeFile(join(repository,'app.mjs'),appSource);
+ const appSource=await (await import('node:fs/promises')).readFile(new URL('../fixture/app.mjs',import.meta.url),'utf8');await writeFile(join(repository,'app.mjs'),appSource);
  const git=(...args)=>execFileSync('git',args,{cwd:repository,stdio:'ignore'});git('init','--quiet');git('add','app.mjs');git('-c','user.name=Test','-c','user.email=test@example.invalid','commit','-qm','fixture');
  const threadId='migration-run-77',checkpointPath=db+'.langgraph.sqlite';
  await assert.rejects(runMigrationWorkflow({runId:77,directory:repository,entry:'app.mjs',revision:'HEAD',selectedFiles:['app.mjs'],useModel:false,scenarios:[]},{threadId,checkpointPath,operations:{inspect:inspectRepository,plan:planRepository,migrate:async()=>{throw Error('simulated server interruption')}}}),/simulated server interruption/);
