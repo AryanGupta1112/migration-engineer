@@ -1,7 +1,7 @@
 import React,{useState} from 'react';
 
-export function SourceForm({busy,loading,onRun}) {
-  const [local,setLocal] = useState(false);
+export function SourceForm({busy,loading,onRun,initialLocal=false}) {
+  const [local,setLocal] = useState(initialLocal);
   const [directory,setDirectory] = useState('');
   const [revision,setRevision] = useState('HEAD');
   const [scope,setScope]=useState(''),[offset,setOffset]=useState(0);

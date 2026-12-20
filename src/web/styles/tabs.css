@@ -1,0 +1,685 @@
+﻿.ov .tabBody {
+  --ink: #eee;
+  --muted: #aaa;
+  --paper: #000;
+  --line: #242424;
+  display: grid;
+  gap: 1.6em;
+  padding: 1.8em var(--gutter) 3em;
+  overflow-wrap: anywhere;
+  color: #eee;
+}
+.tabBody > * {
+  min-width: 0;
+}
+.ov
+  .tabBody
+  :is(section, .panel, .sourcePanel, .conversation, .chatMessage, .prompts, .settingsStatus, .evidence) {
+  color: #eee;
+  background: #060606;
+  border: var(--rule);
+  border-radius: 0.45em;
+  padding: 1.55em;
+  box-shadow: none;
+  margin: 0;
+}
+.ov .tabBody :is(.explorer, .settings, .agentChat) {
+  display: grid;
+  gap: 1.5em;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.ov .tabBody :is(h2, h3, legend, .prompts small, .launcher > div > small) {
+  color: #eee;
+  font:
+    500 0.95em/1.4 Consolas,
+    monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.025em;
+  padding: 0;
+  margin: 0 0 1em;
+  border: none;
+}
+.ov
+  .tabBody
+  :is(
+    .sectionHead,
+    .actions,
+    .filters,
+    .options,
+    .runPicker,
+    .timeRange,
+    .chatMessage header,
+    .evidence header
+  ) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.8em;
+  flex-wrap: wrap;
+  margin: 0 0 1em;
+}
+.ov .tabBody .sectionHead h2 {
+  margin: 0;
+}
+.ov .tabBody .sectionHead small {
+  display: none;
+}
+.ov .tabBody :is(.filters, .options, .actions, .runPicker) {
+  justify-content: flex-start;
+  margin: 0;
+}
+.ov .tabBody :is(p, .muted, small, time, .empty) {
+  color: #aaa;
+  font-size: 0.95em;
+  line-height: 1.55;
+}
+.ov .tabBody .empty {
+  padding: 2em;
+  text-align: center;
+  background: none;
+  border: none;
+}
+.ov .tabBody :is(.pill, .btn, .textButton, button, a) {
+  color: #eee;
+  background: #090909;
+  border: var(--rule);
+  font-size: 0.93em;
+  padding: 0.62em 0.95em;
+  font-weight: 400;
+  box-shadow: none;
+}
+.ov .tabBody :is(button, a):hover {
+  background: #1b1b1b;
+  border-color: #888;
+}
+.ov .tabBody :is(.primary, .filters a, .selected) {
+  background: white;
+  color: black;
+  font-weight: 500;
+}
+.ov .tabBody :is(.primary, .filters a, .selected):hover {
+  color: #111;
+  background: #ddd;
+}
+.ov .tabBody :is(button[aria-pressed='true'], .runSelected) {
+  border-color: #aaa;
+  background: #141414;
+}
+.ov .tabBody :is(input:not([type='radio'], [type='checkbox']), textarea, select) {
+  font: inherit;
+  color: #eee;
+  border: var(--rule);
+  border-radius: 0.32em;
+  background: #030303;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  padding: 0.85em;
+  box-shadow: none;
+}
+.ov .tabBody :is(input, textarea, select):focus {
+  outline: 1px solid #aaa;
+}
+.ov .tabBody :is(input[type='radio'], input[type='checkbox']) {
+  accent-color: white;
+}
+.ov .tabBody :is(.sectionHead, .filters, .runPicker, .actions) > :is(input, select) {
+  width: auto;
+  max-width: min(100%, 28em);
+}
+.ov .tabBody label {
+  display: grid;
+  gap: 0.65em;
+  color: #ddd;
+  font: inherit;
+  min-width: 0;
+}
+.ov .tabBody :is(.options, .planList) label {
+  display: flex;
+  align-items: center;
+  border: var(--rule);
+  border-radius: 0.35em;
+  padding: 0.75em;
+  background: #090909;
+}
+.ov .tabBody .options label:has(:checked) {
+  background: white;
+  color: #111;
+}
+.ov .tabBody :is(.fields, .settingsGrid, .dual, .lower, .records, .launcher, .chatLayout) {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.6em;
+  align-items: start;
+}
+.ov .tabBody .settingsGrid {
+  gap: 2em 6em;
+  padding: 2em 0;
+  border-block: var(--rule);
+}
+.ov .settingsGrid label:nth-of-type(2) {
+  grid-area: 3/1;
+}
+.ov .settingsGrid label:nth-of-type(3) {
+  grid-area: 4/1;
+}
+.ov .settingsGrid label:nth-of-type(4) {
+  grid-area: 5/1;
+}
+.ov .settingsGrid label:nth-of-type(5) {
+  grid-area: 4/2;
+}
+.ov .settingsGrid label:nth-of-type(6) {
+  grid-area: 2/2;
+}
+.ov .settingsGrid label:nth-of-type(7) {
+  grid-area: 3/2;
+}
+.ov .settings form button {
+  float: right;
+}
+.ov .tabBody .launcher {
+  grid-template-columns: 1fr 2.2fr;
+  align-items: center;
+}
+.ov .launcher:has(.fields) {
+  grid-template-columns: 1fr;
+}
+.ov .tabBody .launcher > div {
+  padding: 1.4em;
+  border: var(--rule);
+}
+.ov .tabBody fieldset {
+  display: grid;
+  gap: 1.4em;
+  border: none;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+}
+.ov .tabBody .lower,
+.ov .tabBody .records {
+  grid-template-columns: 32% minmax(0, 1fr);
+}
+.ov .tabBody .chatLayout {
+  grid-template-columns: 22% minmax(0, 1fr);
+  align-items: stretch;
+}
+.ov .tabBody .conversation {
+  height: 43vh;
+  overflow: auto;
+  display: block;
+}
+.ov .tabBody .prompts button {
+  display: block;
+  text-align: left;
+  width: 100%;
+  margin-top: 0.75em;
+}
+.ov .tabBody .chatMessage {
+  margin-bottom: 1em;
+  background: #0b0b0b;
+  max-width: 100%;
+}
+.ov .tabBody .chatMessage.user {
+  background: #111;
+}
+.ov .agentChat form {
+  display: grid;
+  gap: 1em;
+}
+.ov .tabBody .agentChat form .actions {
+  justify-content: space-between;
+}
+.ov .tabBody .agentChat textarea {
+  min-height: 5em;
+}
+.ov .tabBody :is(pre, .diff, .diffContext),
+.ov .modal .diffContext {
+  font:
+    1em/1.6 Consolas,
+    monospace;
+  color: #ddd;
+  background: #050505;
+  white-space: pre;
+  overflow: auto;
+}
+.ov .tabBody pre {
+  max-height: 52vh;
+  padding: 1.25em;
+  border: var(--rule);
+}
+.ov .tabBody :is(.tabs, .fileTabs, .detailTop, .planControl) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5em;
+  margin: 1em 0;
+}
+.ov .tabBody :is(.tabs, .fileTabs) button {
+  color: #aaa;
+  border: 0;
+  border-bottom: 1px solid transparent;
+  background: none;
+  border-radius: 0;
+}
+.ov .tabBody :is(.tabs, .fileTabs) .selected {
+  border-color: white;
+  color: white;
+}
+.ov .tabBody .runRow,
+.ov .tabBody .recordList button,
+.ov .tabBody .eventLine {
+  display: flex;
+  text-align: left;
+  width: 100%;
+  align-items: center;
+  gap: 1em;
+  border: 0;
+  border-bottom: var(--rule);
+  border-radius: 0;
+  padding: 1.25em 0.6em;
+}
+.ov .tabBody .recordList button {
+  display: block;
+}
+.ov .tabBody .recordList button[aria-pressed='true'],
+.ov .tabBody .runSelected {
+  outline: 1px solid #777;
+  outline-offset: -1px;
+}
+.ov .tabBody :is(.recordList, .planList) {
+  max-height: 59vh;
+  overflow: auto;
+}
+.ov .tabBody .eventLine {
+  display: grid;
+  grid-template-columns: 10em 8em 1fr 6em;
+}
+.ov .tabBody .eventLine:last-child {
+  border-bottom: 0;
+}
+.ov .tabBody .runName {
+  flex: 1;
+}
+.ov .tabBody .runIcon {
+  display: none;
+}
+.ov .tabBody .diagram {
+  display: flex;
+  align-items: center;
+  gap: 4em;
+  padding: 4em 1em;
+  overflow: auto;
+}
+.ov .diagram > div {
+  flex: 1;
+  min-width: 7em;
+  border: 1px solid #555;
+  border-radius: 0.36em;
+  padding: 1.3em 0.6em;
+  text-align: center;
+  position: relative;
+}
+.ov .diagram > div:last-child {
+  border-color: #ccc;
+}
+.ov .diagram > div + div:before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  right: 100%;
+  width: 4.1em;
+  height: 1px;
+  background: #777;
+}
+.ov .diagram > div + div:after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  right: 100%;
+  width: 0.45em;
+  height: 0.45em;
+  border-top: 1px solid #aaa;
+  border-right: 1px solid #aaa;
+  transform: translate(-2px, -40%) rotate(45deg);
+}
+.ov .tabBody .activityChart {
+  width: 100%;
+  height: 6em;
+  color: #aaa;
+}
+.ov .tabBody .evidence {
+  width: min(780px, 95vw);
+  max-height: 90vh;
+  margin: auto;
+}
+.ov .tabBody .evidence::backdrop {
+  background: #000b;
+}
+.ov .tabBody .scenarioLabel {
+  grid-column: 1/-1;
+}
+.ov .tabBody .source .primary {
+  width: 100%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ov .tabBody,
+  .ov .tabBody :is(.chatMessage, .fields, .evidence[open], .diagram, .records pre) {
+    animation: ovReveal 0.22s ease-out;
+  }
+  .ov .diagram[data-live='true'] > div + div:before {
+    background: linear-gradient(90deg, #444 40%, white, #444 60%) 0 0/200% 100%;
+    animation: ovFlow 1.5s linear infinite reverse;
+  }
+  .ov .tabBody :is(input, select, textarea) {
+    transition:
+      border-color 0.18s,
+      background 0.18s;
+  }
+}
+@media (max-width: 1050px) {
+  .ov .tabBody :is(.launcher, .lower, .dual) {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 720px) {
+  .ov .tabBody :is(.settingsGrid, .fields, .records, .chatLayout) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1em;
+  }
+  .ov .tabBody .settingsGrid label:nth-of-type(n) {
+    grid-area: auto;
+  }
+  .ov .settingsGrid h3:nth-child(2) {
+    grid-row: 6;
+  }
+  .ov .tabBody :is(.panel, section, .launcher > div) {
+    padding: 1em;
+  }
+  .ov .tabBody .eventLine {
+    grid-template-columns: 1fr 1fr;
+  }
+  .ov .tabBody .eventLine span {
+    grid-column: 1/-1;
+  }
+  .ov .tabBody .diagram {
+    flex-direction: column;
+    padding: 1em;
+    gap: 2em;
+  }
+  .ov .diagram > div {
+    width: 100%;
+    padding: 0.85em;
+  }
+  .ov .diagram > div + div:before {
+    width: 1px;
+    height: 2em;
+    bottom: 100%;
+    top: auto;
+    right: 50%;
+  }
+  .ov .diagram > div + div:after {
+    top: -0.6em;
+    right: 50%;
+    transform: translateX(50%) rotate(135deg);
+  }
+  .ov .tabBody .recordList {
+    max-height: 22em;
+  }
+}
+.ov
+  .tabBody
+  :is(.muted, .tabs span, .mono, .runName, .planControl, .planList, .scenarioLabel, .detailTop, .fileCard) {
+  background: transparent;
+  color: #bbb;
+}
+.ov .tabBody .tabs span {
+  border: var(--rule);
+  padding: 0.1em 0.35em;
+}
+.ov .tabBody .diffAdded,
+.ov .modal .diffAdded {
+  background: #13231b;
+  color: #dbfbe5;
+}
+.ov .tabBody .diffRemoved,
+.ov .modal .diffRemoved {
+  background: #2b191b;
+  color: #ffd8d8;
+}
+.ov .tabBody .records section {
+  overflow: hidden;
+}
+.ov .tabBody .explorerTools,
+.ov .tabBody .explorerTools label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1em;
+}
+.ov .tabBody .explorerTools .sectionHead {
+  margin: 0;
+}
+.ov .tabBody .explorerTools .sectionHead > div {
+  display: none;
+}
+.ov .tabBody .explorerTools label select {
+  width: auto;
+}
+.ov .tabBody .explorerTools .filters {
+  flex: 1;
+  gap: 1em;
+}
+.ov .tabBody .explorerTools select {
+  max-width: min(23em, 100%);
+}
+.ov .tabBody .packageMap {
+  display: grid;
+  grid-template-columns: 20% 1fr;
+  gap: 2em 5em;
+  align-items: center;
+  padding: 3em 2em;
+}
+.packageMap > b {
+  grid-row: span 2;
+  border: 1px solid #888;
+  padding: 1.5em;
+  position: relative;
+}
+.packageMap > div {
+  display: flex;
+  gap: 1em;
+  align-items: center;
+  position: relative;
+  flex-wrap: wrap;
+  min-height: 6em;
+}
+.packageMap > div:before,
+.packageMap > b:before {
+  content: '';
+  position: absolute;
+  right: 100%;
+  height: 1px;
+  background: #666;
+  width: 2.5em;
+}
+.packageMap > b:before {
+  left: 100%;
+  top: 50%;
+}
+.packageMap > div:after {
+  content: '';
+  position: absolute;
+  right: calc(100% + 2.5em);
+  width: 1px;
+  background: #666;
+  height: calc(50% + 1em);
+  top: 50%;
+}
+.packageMap > div:last-child:after {
+  bottom: 50%;
+  top: auto;
+}
+.ov .tabBody .packageMap button {
+  padding: 1.2em 2em;
+}
+.ov .tabBody .settings > .sectionHead,
+.ov .tabBody .actions:empty {
+  display: none;
+}
+.ov .tabBody .agentChat {
+  gap: 1em;
+}
+.ov .tabBody .agentChat > .sectionHead,
+.ov .tabBody .agentChat > p {
+  margin: 0;
+}
+.ov .tabBody .agentChat form {
+  grid-template-columns: auto 1fr;
+  align-items: center;
+}
+.ov .tabBody .agentChat form label {
+  position: absolute;
+  clip-path: inset(50%);
+}
+.ov .tabBody .agentChat form textarea {
+  grid-column: 2;
+}
+.ov .tabBody .agentChat form .actions:last-child {
+  grid-column: 1/-1;
+}
+.ov .tabBody .agentChat form .actions:has([aria-label='File to edit']) {
+  grid-column: 1/-1;
+}
+.ov .tabBody .agentChat form:not(:has(.actions:first-child)) textarea,
+.ov .tabBody .agentChat form:has([aria-label='File to edit']) textarea {
+  grid-column: 1/-1;
+}
+.ov .tabBody[data-tab='Journal'] .records,
+.ov .tabBody[data-tab='Verification'] .records,
+.ov .tabBody[data-tab='Agent Trace'] .records {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.ov .tabBody[data-tab='Journal'] .recordList {
+  border-left: var(--rule);
+  padding-left: 0.75em;
+}
+.ov .tabBody[data-tab='Journal'] .recordList button:before {
+  content: '○';
+  margin-right: 1em;
+}
+.ov .tabBody[data-tab='Journal'] .recordList button[aria-pressed='true']:before {
+  content: '●';
+}
+.ov .tabBody[data-tab='Journal'] .recordList small {
+  display: inline;
+  margin-left: 1em;
+}
+@media (max-width: 720px) {
+  .ov .tabBody[data-tab] .records,
+  .ov .tabBody .packageMap,
+  .ov .tabBody .agentChat form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ov .tabBody .agentChat form textarea {
+    grid-column: 1;
+  }
+  .ov .tabBody .packageMap {
+    padding: 1em;
+    gap: 1em;
+  }
+  .packageMap > div:before,
+  .packageMap > div:after,
+  .packageMap > b:before {
+    display: none;
+  }
+  .ov .tabBody .explorerTools .filters {
+    flex-basis: 100%;
+  }
+}
+.ov .chatMessage header b { display: inline-flex; align-items: center; gap: .55em; }
+
+/* Soft points of light behind the workspace, independent of the portrait renderer. */
+.ov {
+  --sage: #b7efc8;
+  --rule: 1px solid #23302a;
+  --sub: #adbab2;
+  isolation: isolate;
+  background: #000;
+}
+.ov::before, .ov::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+.ov::before {
+  background:
+    radial-gradient(ellipse 62% 42% at 74% 0%, #77efaa0e, transparent),
+    radial-gradient(circle at 22% 18%, #ddffed99 .6px, transparent 1.2px) 0 0 / 177px 139px,
+    radial-gradient(circle at 72% 64%, #b2f4c875 .55px, transparent 1px) 0 0 / 133px 181px,
+    radial-gradient(circle at 43% 82%, #fcfffc50 .5px, transparent 1px) 0 0 / 101px 127px;
+}
+.ov::after {
+  background:
+    radial-gradient(circle at 81% 37%, #e2ffeb 0.55px, #9fefbc66 1px, transparent 3px) 0 0 / 327px 251px,
+    radial-gradient(circle at 14% 91%, #b7ffda 0.6px, transparent 1.4px) 0 0 / 261px 317px;
+  opacity: .68;
+}
+.ov .ovBrand small, .ov .ovHeading span, .ov .ovMachine [data-online=true],
+.ov .ovStats strong, .ov .ovTabs [aria-pressed=true], .ov .tabBody .goodText,
+.ov .tabBody .activityChart, .ov .tabBody .chatMessage:not(.user) header b,
+.ov .tabBody .recordList button[aria-pressed=true], .ov main h2 {
+  color: var(--sage);
+}
+.ov .ovMachine [data-online=true]::before {
+  box-shadow: 0 0 7px #aaffbd99;
+}
+.ov .ovTabs button::after { background: var(--sage); }
+.ov nav a { background: transparent; }
+.ov nav a:hover, .ov .tabBody .eventLine:hover, .ov .ovRecent button:hover,
+.ov .tabBody .recordList button:hover {
+  background: #a1efb911;
+  color: var(--sage);
+}
+.ov nav a[aria-current], .ov main button.ovPrimary,
+.ov .tabBody :is(.primary,.filters a), .ov .tabBody .options label:has(:checked) {
+  background: var(--sage);
+  color: #09170e;
+}
+.ov nav a[aria-current]:hover, .ov main button.ovPrimary:hover,
+.ov .tabBody :is(.primary,.filters a):hover {
+  background: #defde7;
+  box-shadow: 0 0 18px #91ffac24;
+}
+.ov .ovPipeline li div, .ov .diagram > div {
+  border-color: #657e6e;
+  background: #07130bcc;
+  transition: border-color .25s, box-shadow .25s;
+}
+.ov .ovPipeline li div:hover,.ov .diagram > div:hover {
+  border-color: var(--sage);
+  box-shadow: inset 0 0 18px #adf9c312;
+}
+.ov .ovStart button[aria-pressed=true],.ov .tabBody .tabs .selected,
+.ov .tabBody .fileTabs .selected {color: var(--sage);border-color:#8bc69c}
+.ov .tabBody :is(input,textarea,select):focus, .ov :is(button,a):focus-visible {
+  outline-color: var(--sage);
+}
+.ov .tabBody :is(section,.panel,.conversation,.prompts,.settingsStatus) {
+  background-color: #050806c9;
+}
+.ov .tabBody :is(.explorer,.settings,.agentChat) {background: transparent}
+@media(prefers-reduced-motion:no-preference){
+  .ov::after {animation: cipherStars 6s ease-in-out infinite alternate}
+  .ov nav a[aria-current] {animation: cipherSelect .32s ease-out}
+  .ov .diagram[data-live=true]>div+div::before,
+  .ov .ovPipeline [data-running=true] li:not(:last-child)::before {
+    background-image: linear-gradient(90deg,#405c49 40%,#bdffd7,#405c49 60%);
+  }
+  @keyframes cipherStars {from{opacity:.32}to{opacity:.86}}
+  @keyframes cipherSelect {from{background-color:#456952;color:white}}
+}

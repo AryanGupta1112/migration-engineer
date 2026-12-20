@@ -1,0 +1,658 @@
+.ov {
+  --rule: 1px solid #252525;
+  --sub: #aaa;
+  --gutter: 3em;
+  display: grid;
+  grid-template-columns: 16.42em minmax(0, 1fr);
+  background: #000;
+  color: #fafafa;
+  height: 100vh;
+  height: 100dvh;
+  grid-template-rows: minmax(0, 1fr);
+  overflow: hidden;
+  font:
+    400 clamp(12px, 0.833333vw, 16px)/1.35 'Inter Variable',
+    sans-serif;
+  color-scheme: dark;
+}
+.ov :is(main, section, div, aside) {
+  min-width: 0;
+}
+.ov :where(main, aside) :is(button, a) {
+  background: #000;
+  color: inherit;
+  font: inherit;
+  border: var(--rule);
+  padding: 0.42em 0.85em;
+  border-radius: 0.4em;
+  box-shadow: none;
+  text-decoration: none;
+  margin: 0;
+  min-height: auto;
+  line-height: 1.2;
+  transition:
+    background 0.17s,
+    color 0.17s,
+    border-color 0.17s,
+    transform 0.14s;
+}
+.ov :is(main, aside) :is(button, a):hover {
+  background: #151515;
+  border-color: #666;
+}
+.ov :is(main, aside) :is(button, a):active {
+  transform: scale(0.98);
+}
+.ov :is(main, aside) :is(button, a):focus-visible {
+  outline: 1px solid white;
+  outline-offset: -2px;
+}
+.ov small {
+  display: block;
+  color: var(--sub);
+  font-size: 0.88em;
+  margin-top: 0.32em;
+}
+.ov aside {
+  border-right: var(--rule);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: auto;
+}
+.ovBrand,
+.ovMachine,
+.ovEngine {
+  border-bottom: var(--rule);
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+.ov aside .ovBrand {
+  height: 5.83em;
+  background: transparent;
+  border: 0;
+  border-bottom: var(--rule);
+  border-radius: 0;
+  padding: 0;
+  padding-left: 1.5em;
+  gap: 0.85em;
+  font-weight: 600;
+}
+.ov aside .ovBrand:hover {
+  color: var(--sage);
+}
+.ovBrand img {
+  width: 2.5em;
+  height: 2.5em;
+}
+.ovBrand > div {
+  font-size: 1.22em;
+  letter-spacing: -.02em;
+}
+.ovBrand small {
+  font: 400 0.63em monospace;
+  letter-spacing: 0.07em;
+  margin-top: 0;
+}
+.ovMachine {
+  height: 5.75em;
+  align-items: start;
+  justify-content: center;
+  flex-direction: column;
+  padding-left: 2em;
+}
+.ovMachine small {
+  font-size: 0.8em;
+}
+.ovMachine small:before,
+.ovStart button[aria-pressed]:before {
+  content: '';
+  display: inline-block;
+  border-radius: 50%;
+  margin-right: 0.6em;
+  border: 1px solid currentColor;
+  width: 0.48em;
+  height: 0.48em;
+  vertical-align: 0.06em;
+}
+.ovMachine [data-online='true']:before,
+.ovStart button[aria-pressed='true']:before {
+  background: currentColor;
+}
+.ov nav {
+  padding: 0 1em 1em;
+}
+.ov nav small,
+.ov h2,
+.ovStats small {
+  font:
+    400 0.86em/1.27 Consolas,
+    monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.015em;
+}
+.ov nav small {
+  margin: 1.88em 1.16em 0.65em;
+}
+.ov nav a {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  border: none;
+  text-align: left;
+  padding: 0 1em;
+  height: 2.5em;
+  margin-bottom: 0.44em;
+}
+.ov nav a[aria-current],
+.ov main button.ovPrimary {
+  color: #050505;
+  background: #fff;
+  font-weight: 500;
+  border: none;
+}
+.ov main button.ovPrimary:hover,
+.ov nav a[aria-current]:hover {
+  background: #ddd;
+}
+.ov .ovEngine {
+  margin-top: auto;
+  padding: 1.6em 1.85em;
+  color: var(--sub);
+  border-top: var(--rule);
+  border-bottom: 0;
+  font-size: 0.8em;
+}
+.ov > main {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  min-height: 0;
+}
+.ov .tabScroll {
+  position: relative;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-color: #68977b transparent;
+  scrollbar-width: thin;
+}
+.ov .tabScroll:focus-visible {
+  outline: 1px solid var(--sage);
+  outline-offset: -1px;
+}
+.ovHeading {
+  height: 12.33em;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 var(--gutter);
+  border-bottom: var(--rule);
+  color: var(--sub);
+}
+.ovHeading span {
+  color: #eee;
+}
+.ovHeading > div::first-line {
+  font-size: 0.9em;
+}
+.ov h1 {
+  font:
+    550 2.2em/1.2 'Inter Variable',
+    sans-serif;
+  letter-spacing: -0.025em;
+  color: white;
+  margin: 0.25em 0;
+}
+.ov main button.ovPrimary {
+  font-size: 0.91em;
+  height: 2.25em;
+}
+
+.ovStats {
+  display: grid;
+  grid-template-columns: 25.5% 24.5% 24.5% 25.5%;
+  border-bottom: var(--rule);
+}
+.ovStats > div {
+  height: 6.66em;
+  padding: 0 1.5em;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.ovStats > div:first-child {
+  padding-left: var(--gutter);
+}
+.ovStats > div + div {
+  border-left: var(--rule);
+}
+.ovStats strong {
+  font-size: 1.85em;
+  font-weight: 400;
+  letter-spacing: -0.025em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ovStats small {
+  margin-top: 0.44em;
+}
+.ovPipeline {
+  border-block: var(--rule);
+  margin: 1.5em 0;
+  padding: 0 var(--gutter);
+}
+.ov h2 {
+  margin: 0;
+  padding: 1.64em 0 0.98em;
+  border-bottom: var(--rule);
+  color: #eee;
+}
+.ovPipeline ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  height: 9.5em;
+  border-bottom: var(--rule);
+}
+.ovPipeline li {
+  width: 12.4%;
+  position: relative;
+}
+.ovPipeline li div {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  height: 4.5em;
+  text-align: center;
+  border: 1px solid #999;
+  border-radius: 0.4em;
+  font-weight: 400;
+  overflow-wrap: anywhere;
+}
+.ovPipeline small {
+  max-width: 96%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ovPipeline li:not(:last-child):before,
+.ovPipeline li:not(:last-child):after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  border-top: 1px solid #ccc;
+}
+.ovPipeline li:not(:last-child):before {
+  left: 107%;
+  width: 63%;
+}
+.ovPipeline li:not(:last-child):after {
+  left: 170%;
+  width: 0.55em;
+  height: 0.55em;
+  border-right: 1px solid #ccc;
+  transform: translate(-100%, -43%) rotate(45deg);
+}
+.ovStart {
+  display: flex;
+  align-items: center;
+  gap: 0.7em;
+  height: 4.83em;
+}
+.ovStart button[aria-pressed] {
+  font-size: 0.9em;
+  height: 2.3em;
+}
+.ovStart button[aria-pressed]:before {
+  width: 0.57em;
+  height: 0.57em;
+  vertical-align: 0;
+}
+.ovStart button[aria-pressed='true'] {
+  border-color: #393939;
+}
+.ovBottom {
+  display: grid;
+  grid-template-columns: 38.1% 1fr;
+  gap: 1.5em;
+}
+.ovBottom section {
+  border: var(--rule);
+  border-bottom: 0;
+}
+.ovRecent {
+  padding: 0 1.5em 0 var(--gutter);
+  border-left: none !important;
+}
+.ovRecent > div {
+  max-height: 15em;
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #333 transparent;
+}
+.ovRecent button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  text-align: left;
+  height: 5em;
+  border-radius: 0;
+  border: none;
+  border-bottom: var(--rule);
+  padding: 0;
+  gap: 0.6em;
+}
+.ovRecent button span {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ovRecent button span + span {
+  text-align: right;
+  font-size: 0.94em;
+}
+.ovRecent button[aria-pressed='true'] span + span {
+  font-weight: 550;
+}
+.ovInspector {
+  padding: 0 var(--gutter) 2em 1.5em;
+  border-right: none !important;
+}
+.ovSummary,
+.ovTabs,
+.ovFiles {
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  flex-wrap: wrap;
+}
+.ovSummary {
+  justify-content: space-between;
+  padding: 1.15em 0 0.6em;
+  overflow-wrap: anywhere;
+}
+.ovSummary .actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.45em;
+}
+.ovSummary .actions :is(a, button),
+.ovFiles button {
+  padding: 0.36em 0.62em;
+  font-size: 0.8em;
+  font-weight: 450;
+}
+.ovTabs {
+  border-bottom: var(--rule);
+  gap: 1.5em;
+}
+.ovTabs button {
+  padding: 0.7em 0 0.6em;
+  border: 0;
+  border-radius: 0;
+  font-size: 0.9em;
+  color: #bbb;
+  position: relative;
+}
+.ovTabs button:after {
+  content: '';
+  position: absolute;
+  bottom: -1px;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  background: white;
+  transform: scaleX(0);
+  transition: transform 0.18s;
+}
+.ovTabs button[aria-pressed='true'] {
+  color: white;
+  font-weight: 550;
+}
+.ovTabs button[aria-pressed='true']:after {
+  transform: scaleX(1);
+}
+.ovContent {
+  margin-top: 1em;
+}
+.ovContent button.ovPreview,
+.ovContent pre,
+.ovInspector details,
+.ov .modal pre {
+  display: block;
+  width: 100%;
+  text-align: left;
+  border: var(--rule);
+  padding: 1.1em;
+  font:
+    0.92em/1.46 Consolas,
+    monospace;
+  white-space: pre;
+  overflow: auto;
+  max-height: 25em;
+  background: #020202;
+  color: #eee;
+  scrollbar-color: #444 transparent;
+}
+.ovPreview [data-change='remove'] {
+  color: #bbb;
+}
+.ovContent button.ovPreview:hover {
+  background: #060606;
+}
+.ovFiles {
+  margin-top: 1em;
+}
+.ovFiles button[aria-pressed='true'] {
+  border-color: #aaa;
+}
+.ov :is(.modal, .active, .callout) {
+  background: #101010;
+  color: #fafafa;
+  border: var(--rule);
+}
+.ov .modal button {
+  color: #fff;
+  background: #171717;
+}
+.ov .active .progress span {
+  background: #fff;
+  transition: width 0.4s;
+}
+.ov .active .muted {
+  color: #aaa;
+}
+@keyframes ovReveal {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+@keyframes ovPulse {
+  50% {
+    opacity: 0.48;
+  }
+}
+@keyframes ovFlow {
+  to {
+    background-position: 200% 0;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ovStats strong,
+  .ovContent,
+  .ov .modal,
+  .ovPipeline,
+  .ovBottom {
+    animation: ovReveal 0.22s ease-out;
+  }
+  .ovMachine [data-online='true']:before {
+    animation: ovPulse 3s ease-in-out infinite;
+  }
+  .ovPipeline [data-running='true'] li:not(:last-child):before {
+    border: 0;
+    height: 2px;
+    background: linear-gradient(90deg, #555 40%, white, #555 60%) 0 0/200% 100%;
+    animation: ovFlow 1.7s linear infinite reverse;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ov *,
+  .ov *:after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+@media (max-width: 1100px) {
+  .ov {
+    --gutter: 1.5em;
+    grid-template-columns: 14em minmax(0, 1fr);
+  }
+  .ovStats strong {
+    font-size: 1.5em;
+  }
+  .ovPipeline li {
+    font-size: 0.88em;
+  }
+}
+@media (max-width: 850px) {
+  .ov {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  .ov aside {
+    border: 0;
+  }
+  .ovBrand {
+    height: 4.6em;
+  }
+  .ov .ovMachine,
+  .ov .ovEngine,
+  .ov nav small {
+    display: none;
+  }
+  .ov nav,
+  .ov nav > div {
+    display: flex;
+    gap: 0.3em;
+    white-space: nowrap;
+  }
+  .ov nav {
+    padding: 0.5em 1em;
+    overflow: auto;
+    border-bottom: var(--rule);
+  }
+  .ov nav > div,
+  .ov nav a {
+    flex: none;
+    width: max-content;
+    margin: 0;
+  }
+  .ovBottom {
+    grid-template-columns: 1fr;
+  }
+  .ovBottom section {
+    padding: 0 var(--gutter) 1em;
+    border-inline: none;
+    border-bottom: var(--rule);
+  }
+}
+@media (max-width: 620px) {
+  .ovHeading {
+    height: auto;
+    display: block;
+    padding-block: 1.5em;
+  }
+  .ovStats {
+    grid-template-columns: 1fr 1fr;
+  }
+  .ovStats > div:nth-child(n + 3) {
+    border-top: var(--rule);
+  }
+  .ovPipeline ol {
+    display: grid;
+    grid-template-columns: 1fr;
+    height: auto;
+    gap: 1.5em;
+    padding: 1em 0;
+  }
+  .ovPipeline li {
+    width: auto;
+    font-size: 1em;
+  }
+  .ovPipeline li div {
+    height: 3.6em;
+  }
+  .ovPipeline li:not(:last-child):before {
+    left: 50%;
+    width: 1px;
+    top: 100%;
+    height: 1.25em !important;
+    background: #aaa;
+    border: none;
+  }
+  .ovPipeline li:not(:last-child):after {
+    left: 50%;
+    top: calc(100% + 1em);
+    transform: translate(-50%, -50%) rotate(135deg);
+  }
+  .ovStart {
+    flex-wrap: wrap;
+    height: auto;
+    padding: 1em 0;
+  }
+}
+
+.ov .ovSummary .actions {
+  align-self: flex-start;
+}
+.ov .ovRecent button,
+.ov .ovTabs button {
+  border: 0;
+  border-radius: 0;
+  padding-inline: 0;
+}
+.ov .ovRecent button {
+  border-bottom: var(--rule);
+}
+.ov .ovRecent button:hover,
+.ov .ovTabs button:hover {
+  background: #0b0b0b;
+}
+.ov .ovStart button.ovPrimary {
+  margin-left: 0.3em;
+}
+.ov .ovHeading button.ovPrimary {
+  margin-top: 1.4em;
+}
+.ov .ovSummary .actions button {
+  background: #000;
+  color: #eee;
+  border: var(--rule);
+}
+.ov .ovSummary .actions button:hover {
+  background: #151515;
+  border-color: #666;
+}
+
+@media (max-height: 540px) {
+  .ov .ovHeading {
+    display: flex;
+    height: auto;
+    padding-block: .8em;
+    gap: 1em;
+  }
+  .ov .ovHeading h1 { font-size: 1.45em; }
+  .ov .ovHeading button.ovPrimary { margin-top: 0; flex-shrink: 0; }
+}
+@media (max-height: 540px) and (max-width: 850px) {
+  .ov .ovBrand { display: none; }
+}
