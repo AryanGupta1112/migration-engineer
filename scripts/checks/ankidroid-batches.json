@@ -1,0 +1,7 @@
+[
+  {"name":"input-method","file":"AnkiDroid/src/androidTest/java/com/ichi2/anki/testutil/TestInputMethod.java","instrumentation":"com.ichi2.anki.testutil.TestInputMethodControlTest"},
+  {"name":"anr-test-activity","file":"AnkiDroid/src/androidTest/java/com/ichi2/anki/testutil/AnrTestActivity.java","instrumentation":"com.ichi2.anki.analytics.AnrTraceIntegrationTest"},
+  {"name":"external-storage-shadow","file":"AnkiDroid/src/test/java/com/ichi2/anki/ShadowNullExternalStorage.java","unitTask":":AnkiDroid:testPlayDebugUnitTest","unitClass":"com.ichi2.anki.DeckPickerNoExternalFilesDirTest"},
+  {"name":"flashcards-java-contract","file":"api/src/test/java/com/ichi2/anki/FlashCardsContractJavaTest.java","unitTask":":api:testDebugUnitTest","unitClass":"com.ichi2.anki.FlashCardsContractJavaTest"},
+  {"name":"constants-java-contract","file":"api/src/test/java/com/ichi2/anki/api/ApiConstantsJavaTest.java","unitTask":":api:testDebugUnitTest","unitClass":"com.ichi2.anki.api.ApiConstantsJavaTest"}
+]
