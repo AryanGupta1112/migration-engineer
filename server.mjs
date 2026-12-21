@@ -1,3 +1,4 @@
+import {registerIntegration} from './src/api/integration.mjs';
 import {registerNightShift} from './src/api/night-shift.mjs';
 import { registerAndroidRoutes } from './src/runtime/android-emulator.mjs';
 import {routes} from './src/shared/routes.mjs';
@@ -42,6 +43,7 @@ for (const path of Object.values(routes)) {
   app.get(path, (_, reply) => reply.sendFile('index.html'));
 }
 app.get('/night-shift',(_,reply)=>reply.redirect('/android-migrations'));
+registerIntegration(app);
 registerAndroidRoutes(app,registerNightShift(app));
 const log=journal(db,app);
 installChat(app,db,log,startJob);

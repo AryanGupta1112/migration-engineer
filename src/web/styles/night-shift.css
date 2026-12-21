@@ -15,3 +15,5 @@
 .ov .tabBody[data-tab="Night Shift"] button:disabled{opacity:.48;cursor:not-allowed}
 .nightPanel [role=alert]{color:#ffa89d}
 @media(max-width:800px){.nightGrid{grid-template-columns:1fr}.nightStats{align-items:start;flex-direction:column}}
+.ov .nightPanel .integrationLink{display:inline-block;background:#b5f1c9;color:#09170c;padding:.6em 1em;border-radius:.4em;text-decoration:none}
+.ov .nightPanel .integrationFeed{height:auto;max-height:14em;color:#b6e4c9}

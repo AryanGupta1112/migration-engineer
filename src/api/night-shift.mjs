@@ -94,7 +94,7 @@ export function registerNightShift(app){
   app.get('/api/night-shift',async(_,reply)=>{
     reply.header('Cache-Control','no-store');
     const state=await snapshot();
-    return {...state,preview:state.preview?.name};
+    return {...state,integrationApi:true,preview:state.preview?.name};
   });
   app.post('/api/night-shift/:action',async(req,reply)=>{
     if(req.headers['x-cipher-shift']!=='1'||req.headers['sec-fetch-site']==='cross-site'||

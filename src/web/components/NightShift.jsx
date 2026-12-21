@@ -1,3 +1,4 @@
+import Integration from './Integration.jsx';
 import {SourceForm} from './SourceForm.jsx';
 import MorningReport from './MorningReport.jsx';
 import React,{useEffect,useState} from 'react';
@@ -10,6 +11,7 @@ function clock(ms=0){
 }
 
 export default function NightShift({onRun,pending}){
+  const [testing,setTesting]=useState(false);
   const [selection,setSelection]=useState(null);
   const [data,setData]=useState(null),[error,setError]=useState(''),[offline,setOffline]=useState(false);
   const [busy,setBusy]=useState(false),[tab,setTab]=useState('Live log');
@@ -41,9 +43,12 @@ export default function NightShift({onRun,pending}){
   }
   const run=data?.latest,results=run?.results||[],events=run?.stages||[];
   const current=run?.current,stage=events.at(-1);
-  const locked=busy||offline||!data||data.running||run?.finishing;
+  const locked=(testing&&run?.status!=='Interrupted')||busy||offline||!data||data.running||run?.finishing;
   const passed=results.filter(r=>r.status==='passed').length;
   const duration=run?.passedMs||0;
+  const elapsed=results.reduce((sum,r)=>sum+r.elapsedMs,0);
+  const eta=run?.running&&!run.single&&duration>0
+    ? Date.parse(results.at(-1)?.time)+elapsed*(run.requiredMs-duration)/duration : null;
   return <>
     <section className="nightLog">
       <SourceForm android initialLocal busy={pending||locked||!!data?.manual} onWorkflow={setSelection} onRun={onRun}/>
@@ -63,6 +68,7 @@ export default function NightShift({onRun,pending}){
       <p>{current ? current.file : 'Five Java batches plus JUnit 5 and Kotlin assertion migrations. Each change is tested independently.'}</p>
       <p>{stage ? [stage.label,stage.stage,stage.task].filter(Boolean).join(' · ') : 'Keep the emulator running while Cipher builds and tests each change.'}</p>
       {run?.started&&<p>Started {new Date(run.started).toLocaleString()} · Elapsed {clock((run.running?Date.now():Date.parse(results.at(-1)?.time||run.started))-Date.parse(run.started))}</p>}
+      {eta>Date.now()&&<p>Estimated queue finish {new Date(eta).toLocaleString()} · Based on completed batches, excluding final integration.</p>}
       {offline&&<p role="alert">Disconnected. Showing the last available snapshot. Retrying…</p>}
       {error&&<p role="alert">{error}</p>}
     </section>
@@ -82,11 +88,12 @@ export default function NightShift({onRun,pending}){
         <h2>Manual testing</h2>
         <p>{data?.manual?'Installed · '+data.manual.name:data?.preview?'Verified build · '+data.preview:'No verified APK available yet.'}</p>
         <p>{data?.running?'Watch the phone below. Controls unlock after the queue stops.':'Open the debug app, then enable controls below to tap and swipe. Remove the preview before starting a run.'}</p>
-        <button disabled={locked||(!data?.manual&&!data?.preview)} onClick={()=>action(data.manual?'remove':'preview')}>{data?.manual?'Remove preview':'Open verified app'}</button>
+        <button disabled={locked||(!data?.manual&&!data?.preview)} onClick={()=>action(data.manual?'remove':'preview')}>{data?.manual?'Remove preview':'Open individual batch app'}</button>
       </section>
     </div>
+    {run&&!run.single&&<Integration key={run.dir} run={run} native={data?.integrationApi} manual={data?.manual} locked={locked||pending} refreshDevice={refresh} setTesting={setTesting}/>}
     <MorningReport run={run}/>
     </>}
-    <AndroidPreview fullHeight locked={locked||pending} auto={Boolean(data?.running||data?.manual)}/>
+    <AndroidPreview fullHeight locked={locked||pending} auto={Boolean(testing||data?.running||data?.manual)}/>
   </>;
 }
