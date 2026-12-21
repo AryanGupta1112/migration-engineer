@@ -4,7 +4,7 @@
   "icon": "cipher.png",
   "description": "Plan and run local repository migrations from VS Code.",
   "publisher": "nightshift-local",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "engines": {
     "vscode": "^1.85.0"
   },
