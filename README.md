@@ -4,6 +4,14 @@ Cipher is a local migration agent. It turns a committed Git revision into a sepa
 
 Cipher registers 34 directions across languages, server frameworks, web frameworks, and mobile targets. Express → Fastify has the established converter. Most other routes are experimental. A successful build or smoke check verifies only the exercised behavior. See [technology coverage](docs/technology-coverage.md) and the [public repository experiments](docs/repository-experiments.md) for concrete results.
 
+## Night Shift
+
+Open [Android migrations](http://127.0.0.1:4317/android-migrations) for a single AnkiDroid check or the six-hour worklist, live Gradle and coding events, and the emulator preview. Follow the [dedicated Android setup](docs/android-emulator.md) first. The queue exercises independent test-code migrations. Manual preview installs a retained passing debug APK.
+
+Cipher supports [Tirion and Omega](docs/nightshift.md) with local Ollama inference. After setup, run `npm run check:tirion` to exercise a real migration and `npm run start:tirion` to launch the dashboard with Tirion coding proposals. Deterministic conversions and ordinary chat keep their existing paths.
+
+Development disclosure: Codex was the primary development tool for the original implementation. Tirion contributed parser and test drafts and ran model-assisted candidate conversion. See the guide for evidence and outstanding event requirements.
+
 ## Install the engine
 
 All four interfaces use the same engine checkout and dependencies. Install **Node.js 24** and **Git**, then sign in to GitHub with an account that has access to this private repository. The examples below use PowerShell.

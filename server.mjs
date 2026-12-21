@@ -1,3 +1,5 @@
+import {registerNightShift} from './src/api/night-shift.mjs';
+import { registerAndroidRoutes } from './src/runtime/android-emulator.mjs';
 import {routes} from './src/shared/routes.mjs';
 import {journal} from './src/api/journal.mjs';
 import {installChat} from './src/api/agent-chat.mjs';
@@ -29,7 +31,7 @@ const settings=storedSettings?JSON.parse(storedSettings):{
   maxRepairAttempts:Number(process.env.MIGRATION_REPAIR_ATTEMPTS||2),
   repairBudgetSeconds:Number(process.env.MIGRATION_REPAIR_BUDGET_SECONDS||120)
 };
-function safeSettings(){return {...settings,telemetry:telemetryStatus(),langfuseCredentialsConfigured:Boolean(process.env.LANGFUSE_PUBLIC_KEY&&process.env.LANGFUSE_SECRET_KEY)};}
+function safeSettings(){return {...settings,codingAgent:process.env.CIPHER_CODING_AGENT==='tirion'?'tirion':'direct',telemetry:telemetryStatus(),langfuseCredentialsConfigured:Boolean(process.env.LANGFUSE_PUBLIC_KEY&&process.env.LANGFUSE_SECRET_KEY)};}
 function loopbackEndpoint(value){try{const url=new URL(value);return ['http:','https:'].includes(url.protocol)&&['localhost','127.0.0.1','[::1]'].includes(url.hostname)&&!url.username&&!url.password&&!url.hash;}catch{return false;}}
 if(settings.modelProvider==='ollama'){process.env.OLLAMA_MODEL=settings.ollamaModel;process.env.OLLAMA_BASE_URL=settings.ollamaEndpoint;}
 else{process.env.MIGRATION_MODEL=settings.litellmModel;process.env.MIGRATION_MODEL_BASE_URL=settings.litellmEndpoint;}
@@ -39,6 +41,8 @@ await app.register(serve, { root: fileURLToPath(new URL('./dist', import.meta.ur
 for (const path of Object.values(routes)) {
   app.get(path, (_, reply) => reply.sendFile('index.html'));
 }
+app.get('/night-shift',(_,reply)=>reply.redirect('/android-migrations'));
+registerAndroidRoutes(app,registerNightShift(app));
 const log=journal(db,app);
 installChat(app,db,log,startJob);
 const jobs = new Map();

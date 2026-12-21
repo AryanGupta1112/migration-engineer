@@ -7,7 +7,9 @@
     "migrate": "node scripts/migrate-file.mjs",
     "build": "vite build",
     "start": "npm run build && node server.mjs",
-    "test": "node --test --test-concurrency=2 --test-reporter=spec --test-force-exit tests/repository.test.mjs tests/repository-verification.test.mjs tests/repository-repair.test.mjs tests/technology-adapters.test.mjs tests/workflow-recovery.test.mjs tests/server-recovery.test.mjs tests/server-api.test.mjs tests/process.test.mjs tests/agent-chat.test.mjs",
+    "start:tirion": "npm run build && node scripts/tirion.mjs",
+    "check:tirion": "node scripts/tirion.mjs --check",
+    "test": "node --test --test-concurrency=2 --test-reporter=spec --test-force-exit tests/repository.test.mjs tests/repository-verification.test.mjs tests/repository-repair.test.mjs tests/technology-adapters.test.mjs tests/workflow-recovery.test.mjs tests/server-recovery.test.mjs tests/server-api.test.mjs tests/process.test.mjs tests/agent-chat.test.mjs tests/tirion.test.mjs tests/night-shift.test.mjs tests/ankidroid-queue.test.mjs",
     "test:scale": "node --test tests/scale.test.mjs",
     "check:browser": "node scripts/checks/browser-flow-check.mjs",
     "demo:repository": "node scripts/demo-repository.mjs"

@@ -4,6 +4,7 @@ export const routes = {
   Files: '/files',
   Project: '/project',
   Dependencies: '/dependencies',
+  'Night Shift': '/android-migrations',
   Verification: '/verification',
   'Agent Trace': '/agent-trace',
   Activity: '/activity',
@@ -14,5 +15,6 @@ export const routes = {
 };
 
 export function displayName(view) {
+  if (view === 'Night Shift') return 'Android migrations';
   return view === 'Agent' ? 'Ask Cipher' : view === 'Agent Trace' ? 'Cipher Trace' : view;
 }

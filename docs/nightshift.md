@@ -1,0 +1,51 @@
+# Night Shift with Tirion and Omega
+
+[WeMakeDevs Night Shift](https://www.wemakedevs.org/hackathons/nightshift) distinguishes building the project with Sonar's Tirion from running agents on Future AGI's Omega. A runtime integration alone cannot establish who built the software.
+
+## Run locally
+
+Install Node 24, Git, [Ollama](https://ollama.com/) and the [Tirion CLI](https://github.com/tirioncode/tirion). In the project directory run:
+
+~~~powershell
+npm ci
+ollama pull qwen2.5-coder:7b
+ollama list
+tirion --version
+~~~
+
+For a normal CLI installation, configure Tirion with a local Ollama profile. Follow the [local model guide](https://www.tirioncode.com/docs/local-models/). An example user settings file for the tested model follows. Merge with existing settings rather than replacing them.
+
+~~~toml
+[provider_profiles.ollama]
+authentication = { primary = { source = "none" } }
+
+[model_profiles.local]
+provider_profile = "ollama"
+base_model = "qwen2.5-coder:7b"
+
+[roles]
+build = "local"
+~~~
+
+For a custom executable set `CIPHER_TIRION_BIN` to the absolute executable path. The launcher also recognizes the private Windows installation at `%LOCALAPPDATA%\Programs\Cipher-Tirion\0.5.0.983\tirion.exe` and uses `%LOCALAPPDATA%\Cipher\tirion` for its dedicated Tirion home. The tested version is 0.5.0.983. The executable and personal settings are outside Git.
+
+~~~powershell
+npm run check:tirion
+npm run start:tirion
+~~~
+
+The first command creates a disposable Git repository, forces model-assisted Express conversion, checks for a real Tirion session and Omega checkpoints, verifies the original file is unchanged, and compares the candidate with a baseline HTTP request. It removes its temporary fixture and ZIP. The second command starts the dashboard. Stop any previous server on the same port first. For a separate test instance set a different PORT and MIGRATION_DB before starting.
+
+Visit Settings to confirm the coding agent, then start a repository migration with model assistance enabled. Select Tirion in the Journal event filter to see session IDs and timings for proposals made during Omega execution. The bundled demo and deterministic transforms can finish without a model call. The coding agent is selected at startup. Keep that configuration on restart. The ordinary `npm start` path keeps direct inference by default.
+
+## Execution and privacy
+
+Omega runs the migration graph. When the engine requests a model-generated conversion, a repair or a reviewed file edit, [the adapter](../src/agent/tirion.mjs) invokes [Tirion headless](https://www.tirioncode.com/docs/automation/) with stdin, Ask mode, manual access, offline mode and fail-on-ask. It uses a fresh directory, caps the prompt, output, time and number of requests, and never runs a shell command supplied by the model. Tirion may retain prompts, code and diagnostics in local session storage. Use trusted repositories. Ordinary conversation continues through the dashboard's selected model provider.
+
+The CLI proposes content. Cipher applies its existing syntax checks, candidate edit policy, builds and configured verification. Errors do not trigger a silent fallback to another coding agent. A completed Tirion session only means an answer was returned. An Omega execution can also finish successfully while recording a blocked migration. Always inspect the candidate outcome.
+
+## Evidence and limits
+
+Codex built the initial application and the adapter wiring. Tirion running Qwen through Ollama drafted response parsing logic and test cases that were reviewed and corrected, and generated candidate code in a live Omega workflow. The supplied smoke check exercises one small Express fixture. It does not demonstrate six hours of autonomous operation.
+
+For the event, check the current rules before submission. Record real Tirion planning and development sessions, disclose the other coding tools, and confirm eligibility with the organizers given the earlier Codex work. The organizers require Tirion as the main development tool. Collect timestamps from an actual uninterrupted six-hour autonomous run, demonstrate a process interruption and checkpoint recovery, and record the required short demo. Review the repository for publication rights and secrets before making it public. Import the approved public repository into SonarQube Cloud, obtain the passing main-branch quality gate and complete the feedback form. This integration does not publish repositories, submit entries, or enforce a SonarQube gate.
