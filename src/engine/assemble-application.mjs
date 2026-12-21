@@ -1,3 +1,4 @@
+import { adbCommand } from '../runtime/android-emulator.mjs';
 import {join,dirname,resolve,sep,basename,posix} from 'node:path';
 import {homedir} from 'node:os';
 import {existsSync,globSync} from 'node:fs';
@@ -227,10 +228,10 @@ export async function assemble(input,plan,result,changes){
    let actual,method;
    if(target==='android'){
      method='Android emulator';
-     const devices=await run('Find emulator',['adb','devices']);
+     const devices=await run('Find emulator',[adbCommand(),'devices']);
      const serial=devices.split(/\r?\n/).find(line=>/^emulator-\d+\s+device/.test(line)&&(!process.env.MIGRATION_EMULATOR||line.split(/\s/)[0]===process.env.MIGRATION_EMULATOR))?.split(/\s/)[0];
      if(!serial)throw Error('No running Android emulator');
-     const adb=['adb','-s',serial];
+     const adb=[adbCommand(),'-s',serial];
      const id='local.migration.candidate';
      if((await run('Check emulator package',[...adb,'shell','pm','list','packages',id])).includes(id))throw Error('Candidate package already exists on emulator');
      const apk=globSync('build/outputs/apk/debug/*.apk',{cwd:dir})[0];
@@ -243,7 +244,7 @@ export async function assemble(input,plan,result,changes){
          await new Promise(resolve=>setTimeout(resolve,1500));
          actual=await run('Inspect Android UI',[...adb,'exec-out','uiautomator','dump','/dev/tty'],{timeout:30000});
        }
-     }finally{await runProcess('adb',['-s',serial,'uninstall',id],{timeout:30000})}
+     }finally{await runProcess(adbCommand(),['-s',serial,'uninstall',id],{timeout:30000})}
    }else if(jvm){
      method='JVM';
      actual=await run('Run JVM application',[...gradle(),'--max-workers=2','-Pkotlin.compiler.execution.strategy=in-process','--no-daemon','-q','run'],{timeout:90000});

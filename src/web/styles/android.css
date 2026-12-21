@@ -1,0 +1,52 @@
+.ov .tabBody .androidPreview {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(160px,250px);
+  align-items:center;
+  gap:2em;
+  background:radial-gradient(ellipse at 85% 50%,#63bb8b19,transparent 60%),#050806;
+}
+.androidPreview .actions { padding:1em 0; }
+.androidPhone {
+  border:2px solid #546c5c;
+  border-radius:22px;
+  padding:6px;
+  background:#111914;
+  width:min(100%,220px);
+  aspect-ratio:1/2;
+  margin:auto;
+  display:grid;
+  place-items:center;
+  overflow:hidden;
+  color:#b7efc8;
+  text-align:center;
+  box-shadow:0 0 28px #a1efb915;
+}
+.androidPhone img {width:100%;height:100%;object-fit:contain;border-radius:15px;min-height:0}
+@media(max-width:620px){.ov .tabBody .androidPreview {grid-template-columns:1fr}}
+
+.androidPhone img[data-control="true"] { cursor:pointer; touch-action:none; }
+.phoneHeading{display:flex;align-items:center;justify-content:space-between;gap:1em}
+.ov .tabBody .phoneHeading h2{margin:0}
+.ov .tabBody .androidPreview[data-expanded=true]{
+  position:fixed;z-index:20;display:flex;flex-direction:column;align-items:stretch;
+  overflow:auto;gap:1em;padding:1em 1.35em;background:#070e0a;border-radius:0;
+  border-left:1px solid #426b50;box-shadow:-12px 0 40px #0005;animation:none;
+}
+.androidPreview[data-expanded=true] .phoneHeading button{font-size:1.5em;line-height:1;padding:.25em .5em}
+.androidPreview[data-expanded=true] .actions{display:flex;flex-wrap:wrap;gap:.5em;padding:.35em 0}
+.androidPreview[data-expanded=true] .phoneHeading+p{display:none}
+.androidPreview[data-expanded=true] p{margin:.3em 0}
+.androidPreview[data-expanded=true] .androidPhone{width:min(100%,max(155px,calc(50dvh - 176px)));flex:none;grid-template: minmax(0,1fr) / minmax(0,1fr)}
+.phoneGrip{position:absolute;inset:0 auto 0 0;width:14px;cursor:col-resize;touch-action:none}
+.phoneGrip:after{content:'';position:absolute;left:4px;top:44%;height:52px;width:4px;border-radius:4px;background:#517860}
+.phoneGrip:hover:after,.phoneGrip:focus:after{background:#acf3c2}
+@media(max-width:1000px){.tabBody:has(.phoneGrip) .nightGrid{grid-template-columns:1fr}}
+.phoneSpace{display:contents}
+.ov .tabBody .androidPreview[data-tall=true]{gap:.5em;padding:.75em 1.1em}
+.androidPreview[data-tall=true] .phoneSpace{
+  display:grid;place-items:center;container-type:size;flex:1;min-height:290px;
+}
+.androidPreview[data-tall=true] .androidPhone{width:min(100cqw,50cqh);margin:0}
+.ov .tabBody .androidPreview[data-tall=true] .actions{justify-content:flex-start;padding:.2em 0;gap:.35em}
+.ov .tabBody .androidPreview[data-tall=true] .actions :is(button,select){font-size:.88em;padding:.42em .65em}
+.androidPreview[data-tall=true] [role=status]{font-size:.85em}
