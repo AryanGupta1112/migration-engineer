@@ -45,7 +45,7 @@ export function installChat(app,db,log,startJob){
          const message=await edits.propose(thread,run,req.body.file,redact(content),controller.signal);
          update.run(message,'Complete',id);return;
        }
-       const choice=await complete(messages,controller.signal);
+       const choice=await complete(messages,controller.signal,{chat:true});
        controller.signal.throwIfAborted();
        const text=choice?.message?.content;
        if(typeof text!=='string'||!text.trim())throw Error('Model returned an empty response');

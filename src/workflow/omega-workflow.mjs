@@ -1,3 +1,4 @@
+import {withCodingEvents} from '../agent/tirion.mjs';
 import {DatabaseSync} from 'node:sqlite';
 import {createOmega} from '@future-agi/omega-core/framework';
 import {AgentWorkflowRunner} from '@future-agi/omega-core/workflow';
@@ -14,7 +15,7 @@ export async function runOmegaMigrationWorkflow(input,{threadId,checkpointPath,o
   const app=createOmega();
   const tool={name:'execute_migration_graph',description:'Run the durable LangGraph migration stages for the supplied committed revision.',inputSchema:{type:'object',additionalProperties:true},mutating:true,annotations:{idempotent:true},execute:async(request,context)=>{
    const stage=async text=>{await onStage(text);};stage.signal=context.signal&&signal?AbortSignal.any([context.signal,signal]):signal||context.signal;stage.report=onStage.report;stage.onRepairAttempt=onStage.onRepairAttempt;
-   state=await runMigrationWorkflow({...request,runId:request.runId||context.workflowRunId},{threadId,checkpointPath,onStage:stage,resume,operations});
+   state=await withCodingEvents(onStage.report,()=>runMigrationWorkflow({...request,runId:request.runId||context.workflowRunId},{threadId,checkpointPath,onStage:stage,resume,operations}));
    return {status:state.result?.status||'Failed',passed:Boolean(state.result?.passed),commit:state.inspection?.commit||null};
   }};
   app.runtime.tools.register(tool);
@@ -25,7 +26,7 @@ export async function runOmegaMigrationWorkflow(input,{threadId,checkpointPath,o
   const runInput={input,signal};
   const run=latest?await runner.resume(workflow,runInput,{checkpoint:JSON.parse(latest.record).checkpoint}):await runner.run(workflow,runInput);
   if(run.status!=='succeeded')throw Error('Omega workflow '+run.status+': '+(run.statusReason||'migration graph did not produce a result'));
-  if(!state)state=await runMigrationWorkflow({...input,runId:input.runId},{threadId,checkpointPath,onStage,operations,resume:true});
+  if(!state)state=await withCodingEvents(onStage.report,()=>runMigrationWorkflow({...input,runId:input.runId},{threadId,checkpointPath,onStage,operations,resume:true}));
   return {...state,omega:{workflowId:workflow.id,runId:run.id,status:run.status,checkpoints:run.checkpoints.length}};
  }finally{db.close();}
 }

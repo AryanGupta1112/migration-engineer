@@ -1,3 +1,4 @@
+import { tirionCompletion } from './tirion.mjs';
 import j from 'jscodeshift';
 
 import { localCompletion } from './ollama.mjs';
@@ -19,7 +20,8 @@ async function gatewayCompletion(messages,signal) {
   return (await response.json()).choices?.[0];
 }
 
-export async function complete(messages,signal) {
+export async function complete(messages,signal,{chat=false}={}) {
+  if (!chat && process.env.CIPHER_CODING_AGENT === 'tirion') return tirionCompletion(messages,signal);
   return process.env.MIGRATION_MODEL_BASE_URL ? gatewayCompletion(messages,signal) : localCompletion(messages,{signal});
 }
 
