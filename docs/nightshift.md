@@ -59,3 +59,17 @@ Check the [event rules](https://www.wemakedevs.org/hackathons/nightshift) before
 - Record a demo of up to three minutes showing development, agent execution, recovery and the actual output. Complete the event feedback form. Remove personal paths, tokens and private source from shared evidence.
 
 Cipher does not submit entries or enforce event eligibility.
+
+### Recording and artifact checklist
+
+Use [Android migrations](http://127.0.0.1:4317/android-migrations) → **Download timestamped logs** and choose the run by folder ID. The JSONL file merges queue and stage events in UTC order. Ordinary migrations have **Journal → Export JSON**. Retain raw Gradle outputs separately. Review logs for local paths and sensitive content before sharing.
+
+| Demo time | Evidence to show |
+| --- | --- |
+| 0:00–0:35 | Original problem, committed source and a real Tirion development session |
+| 0:35–1:10 | Omega stages, live work and timestamps from the unattended job |
+| 1:10–1:50 | [Recovery rehearsal](diary.md), worker exit, restored checkpoint and the next file |
+| 1:50–2:35 | Candidate installation, saved entry after restart, report and limitations |
+| 2:35–3:00 | Repository, matching SonarQube result, log download and outstanding risks |
+
+Keep the recovery video and unattended evidence distinct. Never concatenate rehearsals, count waiting on a person as autonomous work or treat an old passing scan as proof for a new commit. Before the [event deadline](https://www.wemakedevs.org/hackathons/nightshift), verify all shared links while signed out and complete the organizer's feedback form.

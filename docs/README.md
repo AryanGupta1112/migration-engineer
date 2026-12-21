@@ -9,6 +9,7 @@
 | [Android emulator](android-emulator.md) | AVD controls, AnkiDroid batches, recovery, combined APK and ZIP |
 | [SonarQube Cloud](sonarqube.md) | GitHub Actions, local report configuration and quality gate diagnostics |
 | [Night Shift](nightshift.md) | Tirion setup, Omega integration, validation and event evidence |
+| [Diary rehearsal](diary.md) | Kotlin port, review boundaries, recovery demonstration and emulator checks |
 | [Project layout](project-layout.md) | Source map, entry points, data paths and verification commands |
 | [Architecture and API](architecture-and-api.md) | Components, state, local HTTP API, model boundaries, and extension points |
 | [Troubleshooting](troubleshooting.md) | Common failures and how to distinguish build, model, and runtime issues |

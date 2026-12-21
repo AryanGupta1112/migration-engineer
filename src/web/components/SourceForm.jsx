@@ -28,7 +28,7 @@ export function SourceForm({busy,loading,onRun,initialLocal=false,android=false,
   const info=lookup&&identity?.lookup===lookup?identity:null;
   const automatic=!!info?.match;
   React.useEffect(()=>{
-    onWorkflow?.(automatic?{...JSON.parse(lookup),revision:info.commit}:null);
+    onWorkflow?.(automatic?{...JSON.parse(lookup),revision:info.commit,diary:info.diary}:null);
   },[automatic,lookup,info,onWorkflow]);
   React.useEffect(()=>{
     if(!lookup)return;
@@ -75,7 +75,7 @@ export function SourceForm({busy,loading,onRun,initialLocal=false,android=false,
     {lookup&&!info&&<p>Checking Git revision…</p>}
     {info?.error&&<p role="alert">{info.error}</p>}
     {info?.pinned&&<p>This revision uses standard migration. <button type="button" onClick={()=>setRevision(info.pinned)}>Use verified AnkiDroid revision b0e6cfe</button></p>}
-    {automatic?<p>AnkiDroid detected · Autonomous migration uses the full verified revision, including test upgrades and emulator checks.</p>:<>
+    {automatic?<p>{info.diary?'Diary detected · Java to Kotlin with baseline and candidate emulator checks.':'AnkiDroid detected · Autonomous migration uses the full verified revision, including test upgrades and emulator checks.'}</p>:<>
     {local && <div className="fields">
       {!server&&<><label>Application root<select value={appRoot} onChange={e=>setRoot(e.target.value)}><option value="">Detect entry automatically</option>{selectedFiles.map(name=><option key={name}>{name}</option>)}</select></label><label>Expected output or visible text<input maxLength={500} value={expectedText} onChange={e=>setExpected(e.target.value)} placeholder="Leave blank for a launch check"/></label></>}
       {web&&<details className="scenarioLabel"><summary>Browser actions after launch</summary><label>Ordered checks (JSON)<textarea rows="5" value={steps} onChange={e=>setSteps(e.target.value)}/></label><small>Example: [&#123;"action":"click","selector":"button"&#125;, &#123;"action":"expect","selector":"body","value":"Saved"&#125;]. Use fill with a value to enter text.</small></details>}

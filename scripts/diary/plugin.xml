@@ -1,0 +1,1 @@
+<idea-plugin><id>cipher.convert</id><name>Cipher</name><version>1</version><vendor>Cipher</vendor><depends>org.jetbrains.kotlin</depends><depends>com.intellij.java</depends><extensions defaultExtensionNs="com.intellij"><appStarter id="cipherConvert" implementation="Convert"/></extensions></idea-plugin>
