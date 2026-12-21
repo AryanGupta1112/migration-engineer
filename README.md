@@ -1,12 +1,14 @@
 # <img src="vscode-extension/cipher.svg" width="38" alt=""> Cipher
 
+[![Cipher quality gate](https://github.com/AryanGupta1112/migration-engineer/actions/workflows/sonar.yml/badge.svg?branch=main)](https://github.com/AryanGupta1112/migration-engineer/actions/workflows/sonar.yml) · [SonarQube Cloud dashboard](https://sonarcloud.io/project/overview?id=AryanGupta1112_migration-engineer) · [Documentation](docs/README.md)
+
 Cipher is a local migration agent. It turns a committed Git revision into a separate candidate project. Inspect the migration plan, build the candidate with its target toolchain, and review the results and downloadable ZIP in a web dashboard, terminal, or VS Code.
 
 Cipher registers 34 directions across languages, server frameworks, web frameworks, and mobile targets. Express → Fastify has the established converter. Most other routes are experimental. A successful build or smoke check verifies only the exercised behavior. See [technology coverage](docs/technology-coverage.md) and the [public repository experiments](docs/repository-experiments.md) for concrete results.
 
 ## Night Shift
 
-Open [Android migrations](http://127.0.0.1:4317/android-migrations) for a single AnkiDroid check or the six-hour worklist, live Gradle and coding events, and the emulator preview. Follow the [dedicated Android setup](docs/android-emulator.md) first. The queue exercises independent test-code migrations. Manual preview installs a retained passing debug APK.
+Open [Android migrations](http://127.0.0.1:4317/android-migrations) for a single AnkiDroid check or the six-hour worklist, live Gradle and coding events, and the emulator preview. Follow the [dedicated Android setup](docs/android-emulator.md) first. The queue checks test-code changes independently. To produce one combined source ZIP and a verified x86_64 debug APK, [schedule the integration worker](docs/android-emulator.md#combine-passing-changes) separately. It includes only passing batches. Production features remain unchanged.
 
 Cipher supports [Tirion and Omega](docs/nightshift.md) with local Ollama inference. After setup, run `npm run check:tirion` to exercise a real migration and `npm run start:tirion` to launch the dashboard with Tirion coding proposals. Deterministic conversions and ordinary chat keep their existing paths.
 
@@ -14,7 +16,7 @@ Development disclosure: Codex was the primary development tool for the original 
 
 ## Install the engine
 
-All four interfaces use the same engine checkout and dependencies. Install **Node.js 24** and **Git**, then sign in to GitHub with an account that has access to this private repository. The examples below use PowerShell.
+All four interfaces use the same engine checkout and dependencies. Install **Node.js 24** and **Git**. The repository is public. The examples below use PowerShell.
 
 ```powershell
 node --version
@@ -133,7 +135,25 @@ The [source guide](docs/project-layout.md) maps each interface to its implementa
 | `public/`, `vscode-extension/` | Locally served assets and the standalone VS Code extension |
 
 
+## Verification
+
+Run these from the engine checkout with Node.js 24. Use a disposable environment for unfamiliar projects because repository scripts run with your account's permissions.
+
+| Command | What it checks |
+| --- | --- |
+| `npm run build` | Production dashboard bundle |
+| `npm test` | Core migration, repair, API, recovery, Tirion adapter and queue tests |
+| `npm run test:scale` | Larger repository fixture |
+| `npm run check:browser` | Dashboard flow with Playwright |
+| `npm run check:tirion` | Live Tirion and Omega fixture after model setup |
+
+GitHub Actions runs the [SonarQube quality gate](docs/sonarqube.md) on pushes to main. Run the checks above separately. A green scan does not establish Android runtime behavior.
+
 ## Documentation
+
+- [Android setup, recovery, combined APK and source ZIP](docs/android-emulator.md)
+- [Tirion, Omega and Night Shift evidence](docs/nightshift.md)
+- [SonarQube setup and troubleshooting](docs/sonarqube.md)
 
 - [Documentation index](docs/README.md)
 - [Getting started and toolchains](docs/getting-started.md)

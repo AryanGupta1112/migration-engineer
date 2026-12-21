@@ -71,6 +71,22 @@ A repository run body includes `directory`, `revision`, `sourceTechnology`, and 
 
 The API is designed for local use. The temporary directory constrains engine writes but does not sandbox child processes. Install, build and test commands execute repository scripts with the account's privileges. Use trusted inputs and a disposable runtime environment for unfamiliar repositories.
 
+## Android queue and integration API
+
+The browser route is `/android-migrations`. The local server retains the `/api/night-shift` namespace. The Android batch ledger is separate from regular migration IDs. See [Android operations](android-emulator.md) for worker startup and recovery.
+
+| Endpoint | Purpose |
+| --- | --- |
+| GET `/api/night-shift` | Latest queue snapshot, available preview and worker status |
+| GET `/api/night-shift/report` | Morning report with per-batch tests and repairs |
+| GET `/api/night-shift/sonar` | [Cloud gate](sonarqube.md) for Cipher main |
+| POST `/api/night-shift/:action` | Identify the selected revision, check, start, resume, preview or remove |
+| GET `/api/integration/:queue/status` | Combined progress, log and available artifact sizes |
+| GET `/api/integration/:queue/zip` or `/api/integration/:queue/apk` | Download an available artifact. Unavailable items return 404. |
+| POST `/api/integration/:queue/open` | Install and launch the verified combined APK on the dedicated emulator |
+
+Use the queue directory name (for example `ankidroid-queue-20261221074516772`) without the absolute path or `-combined` suffix. The status endpoint reads local files and does not launch the integration process. Use the dashboard for mutations. It supplies origin checks, action headers and confirmation prompts. Opening the final app requires a loopback dashboard origin on port 4317.
+
 ## Add an adapter
 
 Register a stable source and target in the catalog and implement `inspect`, `plan`, `migrate`, and `verify` as required by the adapter registry. Reuse the committed-source reader, candidate workspace, and process runner. Include a fixture with a meaningful assertion, plus a known unsupported case. Record actual target build and runtime evidence before expanding a support claim.

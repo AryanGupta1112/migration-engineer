@@ -48,4 +48,14 @@ The CLI proposes content. Cipher applies its existing syntax checks, candidate e
 
 Codex built the initial application and the adapter wiring. Tirion running Qwen through Ollama drafted response parsing logic and test cases that were reviewed and corrected, and generated candidate code in a live Omega workflow. The supplied smoke check exercises one small Express fixture. It does not demonstrate six hours of autonomous operation.
 
-For the event, check the current rules before submission. Record real Tirion planning and development sessions, disclose the other coding tools, and confirm eligibility with the organizers given the earlier Codex work. The organizers require Tirion as the main development tool. Collect timestamps from an actual uninterrupted six-hour autonomous run, demonstrate a process interruption and checkpoint recovery, and record the required short demo. Review the repository for publication rights and secrets before making it public. Import the approved public repository into SonarQube Cloud, obtain the passing main-branch quality gate and complete the feedback form. This integration does not publish repositories, submit entries, or enforce a SonarQube gate.
+### Submission evidence
+
+Check the [event rules](https://www.wemakedevs.org/hackathons/nightshift) before submitting. The organizers require Tirion as the main development tool. Share the development history above with them and confirm eligibility before relying on the runtime integration.
+
+- Link the [public source](https://github.com/AryanGupta1112/migration-engineer), exact Git commit and [main quality gate](sonarqube.md). Record the scan for the submitted commit.
+- Save actual Tirion development sessions and Omega execution evidence. Identify deterministic edits, model proposals and reviewed fallbacks separately.
+- Capture an uninterrupted six-hour autonomous window with timestamps, no operator input and real work. Preserve the [queue logs and report](android-emulator.md#combine-passing-changes). A resumed queue can accumulate six hours across interruptions. Its counter alone cannot establish uninterrupted operation.
+- Demonstrate a separate mid-job interruption and recovery. Show the last completed batch before stopping the worker, then the restored checkpoint and next unfinished work after resume. Closing the browser leaves the worker running.
+- Record a demo of up to three minutes showing development, agent execution, recovery and the actual output. Complete the event feedback form. Remove personal paths, tokens and private source from shared evidence.
+
+Cipher does not submit entries or enforce event eligibility.
