@@ -4,7 +4,6 @@ import {mkdir,mkdtemp,rm,writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {readShift,registerNightShift} from '../src/api/night-shift.mjs';
-import {isSafeNightShiftId} from '../src/shared/night-shift.mjs';
 
 function routes(){
   const entries=new Map();
@@ -43,7 +42,7 @@ test('dashboard serves bounded run logs, approved Diary artifacts and empty stat
   await writeFile(join(dir,'comparison.json'),'{}');
   const app=routes();registerNightShift(app,{folder,batches:[{name:'one',file:'one.java'}]});
   const logReply=reply();
-  await app.entries.get('GET /api/night-shift/logs/:id')({params:{id}},logReply);
+  await app.entries.get('GET /api/night-shift/logs')({},logReply);
   assert.equal(logReply.status,200);
   assert.match(logReply.body,/"task":"compile"/);
   assert.match(logReply.headers['Content-Disposition'],new RegExp(id));
@@ -72,12 +71,6 @@ test('Dashboard action guard rejects cross site work and unknown migration pairs
   assert.equal(identify.match,false);
 });
 
-test('log links accept only generated migration identifiers',()=>{
-  assert.equal(isSafeNightShiftId('diary-20261221000000000'),true);
-  assert.equal(isSafeNightShiftId('ankidroid-queue-20261221000000000'),true);
-  assert.equal(isSafeNightShiftId('../secret'),false);
-  assert.equal(isSafeNightShiftId(null),false);
-});
 import {spawnSync} from 'node:child_process';
 import {morning,qualityGate} from '../src/api/morning.mjs';
 import {runQueue} from '../scripts/ankidroid-queue.mjs';

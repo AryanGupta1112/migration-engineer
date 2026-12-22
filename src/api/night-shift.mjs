@@ -107,9 +107,9 @@ export function registerNightShift(app,options={}){
         :ended?.stage||(live?'Running':'Interrupted'),ended:ended?.time}:null;
     return {latest,logs,diary,preview,total:batches.length,manual:await json(marker),running:Boolean(worker||live||latest?.running)};
   }
-  app.get('/api/night-shift/logs/:id',async(req,reply)=>{
-    const {id}=req.params;
-    if(!/^(?:ankidroid-queue|diary)-\d{14,17}$/.test(id) || !(await directories(runFolder)).includes(id))
+  app.get('/api/night-shift/logs',async(_,reply)=>{
+    const id=(await directories(runFolder)).find(name=>/^diary-\d{17}$/.test(name));
+    if(!id)
       return reply.code(404).send();
     const dir=join(runFolder,id);
     const events=await rows(join(dir,'events.jsonl'));

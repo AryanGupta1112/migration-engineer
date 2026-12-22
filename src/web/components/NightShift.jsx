@@ -3,7 +3,6 @@ import {SourceForm} from './SourceForm.jsx';
 import MorningReport from './MorningReport.jsx';
 import React,{useEffect,useState} from 'react';
 import AndroidPreview from './AndroidPreview.jsx';
-import {isSafeNightShiftId} from '../../shared/night-shift.mjs';
 import '../styles/night-shift.css';
 
 function clock(ms=0){
@@ -31,9 +30,8 @@ function DiaryTimer({run,offline}){
       return !!last;
     };
     if(apply(run.events)||run.events.length<40)return;
-    if(!isSafeNightShiftId(run.id))return;
     const controller=new AbortController();
-    fetch('/api/night-shift/logs/'+run.id,{signal:controller.signal})
+    fetch('/api/night-shift/logs',{signal:controller.signal})
       .then(r=>r.text()).then(text=>apply(text.trim().split('\n').map(line=>JSON.parse(line))))
       .catch(()=>{});
     return ()=>controller.abort();
