@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import {mkdtemp,rm} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
-import {runQueue} from '../scripts/ankidroid-queue.mjs';
+import {queueRoot,runQueue} from '../scripts/ankidroid-queue.mjs';
 import {loadBatches,migrateTests,editPlan} from '../scripts/checks/ankidroid-tests.mjs';
 
 test('worklist uses distinct pinned sources and safe identifiers',async()=>{
@@ -15,6 +15,13 @@ test('worklist uses distinct pinned sources and safe identifiers',async()=>{
     assert.match(b.name,/^[a-z0-9-]+$/);
     assert.match(b.file,/^[\w/]+\.(java|kt)$/);
   }
+});
+
+test('queue output stays inside an approved temporary workspace',()=>{
+  const temp=join(tmpdir(),'cipher-approved');
+  assert.equal(queueRoot(join(temp,'run'),{TEMP:temp}),join(temp,'run'));
+  assert.throws(()=>queueRoot(join(temp,'..','outside'),{TEMP:temp}),/Queue output must be a new folder/);
+  assert.throws(()=>queueRoot(temp,{TEMP:temp}),/Queue output must be a new folder/);
 });
 
 test('Jupiter migrates the lifecycle but keeps runner tests on Vintage',()=>{

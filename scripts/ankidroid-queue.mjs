@@ -1,10 +1,21 @@
 import { appendFile, rename, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
-import { join, resolve } from 'node:path';
+import { isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { runProcess } from '../src/runtime/subprocess.mjs';
 
 import {loadBatches} from './checks/ankidroid-tests.mjs';
 const launcher = fileURLToPath(new URL('./tirion.mjs',import.meta.url));
+
+export function queueRoot(directory,env=process.env){
+  const root=resolve(directory);
+  const allowedRoots=[env.TEMP,env.LOCALAPPDATA&&join(env.LOCALAPPDATA,'Cipher')]
+    .filter(Boolean).map(path=>resolve(path));
+  if(!allowedRoots.some(parent=>{
+    const rel=relative(parent,root);
+    return rel&&rel!=='..'&&!rel.startsWith('..'+sep)&&!isAbsolute(rel);
+  }))throw Error('Queue output must be a new folder under the system temp folder or LocalAppData/Cipher.');
+  return root;
+}
 
 export async function runQueue({root,batches,execute,resume=false,requiredMs=6*60*60*1000,now=Date.now}) {
   if(!resume) await mkdir(root);
@@ -74,7 +85,7 @@ async function main(){
   const [, , mode, directory]=process.argv;
   if (!['--smoke','--run','--batch','--resume'].includes(mode)||!directory) throw Error('Usage: node scripts/ankidroid-queue.mjs --smoke|--run|--batch NEW_OUTPUT_DIRECTORY [BATCH_NAME]');
   if (!process.env.MIGRATION_EMULATOR) throw Error('Set MIGRATION_EMULATOR to your dedicated x86_64 emulator.');
-  const root=resolve(directory);
+  const root=queueRoot(directory);
   const all=await loadBatches();
   if(mode==='--resume'){
     const {DatabaseSync}=await import('node:sqlite');
