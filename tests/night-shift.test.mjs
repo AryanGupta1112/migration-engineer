@@ -4,6 +4,7 @@ import {mkdir,mkdtemp,rm,writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {readShift,registerNightShift} from '../src/api/night-shift.mjs';
+import {isSafeNightShiftId} from '../src/shared/night-shift.mjs';
 
 function routes(){
   const entries=new Map();
@@ -69,6 +70,13 @@ test('Dashboard action guard rejects cross site work and unknown migration pairs
   const identify=await handler({headers:{'x-cipher-shift':'1',host:'localhost:4317',origin:'http://localhost:4317'},
     params:{action:'identify'},body:{sourceTechnology:'typescript',targetTechnology:'kotlin'}},reply());
   assert.equal(identify.match,false);
+});
+
+test('log links accept only generated migration identifiers',()=>{
+  assert.equal(isSafeNightShiftId('diary-20261221000000000'),true);
+  assert.equal(isSafeNightShiftId('ankidroid-queue-20261221000000000'),true);
+  assert.equal(isSafeNightShiftId('../secret'),false);
+  assert.equal(isSafeNightShiftId(null),false);
 });
 import {spawnSync} from 'node:child_process';
 import {morning,qualityGate} from '../src/api/morning.mjs';
