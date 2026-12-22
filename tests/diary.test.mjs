@@ -22,7 +22,23 @@ test('duration boundary finishes a pair and fails closed on repeated errors',asy
   assert.equal(await audit(options),2);
   assert.deepEqual(calls,[['baseline',0],['candidate',0],['baseline',73],['candidate',73]]);
   clock=0;
-  await assert.rejects(audit({...options,verify:async()=>{throw Error('offline')}}),/Three consecutive/);
+  let attempts=0;
+  await assert.rejects(audit({...options,verify:async()=>{
+    clock+=5400000;
+    if(++attempts<=3)throw Error('offline');
+  }}),/failed cases/);
+  assert.equal(attempts,5);
+});
+import {captureScreen} from '../scripts/diary/screen.mjs';
+test('killed UI dump recovers complete output and retries partial frames',async()=>{
+  let dumps=0;
+  const xml='<hierarchy><node/></hierarchy>';
+  const adb=async(_,cmd)=>{
+    if(cmd==='uiautomator'){dumps++;throw Object.assign(Error('Killed'),{code:137})}
+    if(cmd.startsWith('if test'))return dumps===1?'<hierarchy>':xml;
+  };
+  assert.equal(await captureScreen(adb,()=>{}),xml);
+  assert.equal(dumps,2);
 });
 test('unrelated Android sources cannot select Diary',async()=>{
   assert.equal((await identifyAndroid({directory:process.cwd(),revision:'HEAD',sourceTechnology:'java',targetTechnology:'kotlin'})).match,false);

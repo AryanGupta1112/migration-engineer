@@ -64,7 +64,7 @@ export async function translateSegments(parse,source,translate){
       }
     }
   }
-  const pkg=source.match(/^\s*package\s+([\w.]+)/m)?.[1];
+  const pkg=source.match(/^[\t ]*package[\t ]+([\w.]+)[\t ]*$/m)?.[1];
   if(statics.length)members.push('companion object {\n'+statics.join('\n')+'\n}');
   return [source.match(/^\s*(?:(?:\/\/[^\n]*\n|\/\*[\s\S]*?\*\/)\s*)+/)?.[0]||'',
     pkg?'package '+pkg:'',...imports,header+' {',...members,'}',''].join('\n');

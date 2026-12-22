@@ -5,6 +5,7 @@ import {adbCommand} from '../../src/runtime/android-emulator.mjs';
 import {runProcess} from '../../src/runtime/subprocess.mjs';
 import {change,loadControl} from '../diary/control.mjs';
 import {cases} from '../diary/cases.mjs';
+import {captureScreen} from '../diary/screen.mjs';
 
 const id=process.argv[2];
 if(!/^diary-\d{17}$/.test(id))throw Error('Supply the Diary rehearsal folder name');
@@ -22,17 +23,7 @@ async function record(stage,data={}){
   await appendFile(join(dir,'events.jsonl'),JSON.stringify({time,kind:'emulator',variant,index,stage,...data})+'\n');
 }
 async function screen(){
-  for(let i=0;i<4;i++){
-    try{
-      const xml=await adb('shell','rm -f /data/local/tmp/cipher-diary.xml && uiautomator dump /data/local/tmp/cipher-diary.xml && cat /data/local/tmp/cipher-diary.xml');
-      if(xml.includes('<hierarchy'))return xml;
-    }catch(error){
-      if(!/null root node|idle state/i.test(error.stderr||''))throw error;
-    }
-    await record('Window transitioning, retrying UI capture',{attempt:i+1});
-    await adb('shell','sleep','1');
-  }
-  throw Error('No fresh window hierarchy');
+  return captureScreen(adb,record);
 }
 async function tap(xml,attribute){
   const tag=xml.split('<node ').find(row=>row.includes(attribute));
@@ -104,9 +95,17 @@ async function check(){
     const initial=await launch();
     await tap(initial,'class="android.widget.EditText"');
     await adb('shell','input','text',token);
-    await adb('shell','input','keyevent','HOME');
-    await adb('shell','sleep','2');
-    if(!(await privateShell('cat '+folder+'/*/*/*')).includes(token))
+    const edited=await screen();
+    const visible=edited.replace(/&#(\d+);/g,(_,point)=>String.fromCodePoint(Number(point)));
+    if(!visible.includes(token))throw Error('Diary editor did not receive typed text');
+    await tap(edited,pkg+':id/accept"');
+    let saved='';
+    for(let attempt=0;attempt<8&&!saved.includes(token);attempt++){
+      await adb('shell','sleep',String(Math.min(attempt+1,3)));
+      saved=await privateShell('find '+folder+' -type f ! -name original.xml -exec cat {} \\;')
+        .catch(()=> '');
+    }
+    if(!saved.includes(token))
       throw Error('Diary did not persist the typed entry');
     await record('Entry saved to private test directory');
     await launch(token);

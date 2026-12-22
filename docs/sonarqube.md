@@ -29,7 +29,7 @@ Public results need no local token. GitHub Actions secrets and variables are una
 3. Push to main or choose **Actions → Cipher quality gate → Run workflow** on main. The [workflow](../.github/workflows/sonar.yml) checks out full history and waits for the remote gate. Inspect the scanner log and compare its commit with the GitHub run.
 4. Set the local key to the same project. Update upstream links and the README badge if publishing a fork.
 
-[Scanner configuration](../sonar-project.properties) includes `src`, `scripts`, `server.mjs` and `vscode-extension` as source, with `tests` classified separately. It excludes dependency and distribution directories. The workflow does not run the npm test suite or produce coverage. Run [local verification](../README.md#verification) separately.
+[Scanner configuration](../sonar-project.properties) includes `src`, `scripts`, `server.mjs` and `vscode-extension` as source, with `tests` classified separately. The workflow runs the maintained Node test suite and imports its LCOV report. The Diary rehearsal and emulator scripts are excluded from line coverage because they require a locally installed Android SDK, AVD, and device; they remain included in static analysis. Run [local verification](../README.md#verification) separately for those hardware checks.
 
 ## Interpret results
 

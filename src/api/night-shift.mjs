@@ -33,7 +33,6 @@ export async function identifyAndroid({directory,revision,sourceTechnology,targe
   return {match:false,commit,pinned:available===pinned?pinned:null};
 }
 const pkg='com.ichi2.anki.debug';
-const marker=join(folder,'manual-preview.json');
 const json=async path=>JSON.parse(await readFile(path,'utf8').catch(()=> 'null'));
 const directories=async dir=>(await readdir(dir,{withFileTypes:true}).catch(()=>[]))
   .filter(entry=>entry.isDirectory()).map(entry=>entry.name).sort().reverse();
@@ -63,9 +62,9 @@ export async function readShift(dir,batches){
 }
 
 // Only use known batches and successful local evidence, never a browser-supplied path.
-async function candidate(names,batches){
+async function candidate(names,batches,baseFolder=folder){
   for(const name of names){
-    const dir=join(folder,name);
+    const dir=join(baseFolder,name);
     const roots=name.startsWith('verify-four-') ? (await directories(dir)).map(n=>join(dir,n)) : [dir];
     for(const root of roots){
       const summary=await json(join(root,'summary.json'));
@@ -78,22 +77,24 @@ async function candidate(names,batches){
   }
 }
 
-export function registerNightShift(app){
+export function registerNightShift(app,options={}){
   let busy=false,worker;
-  const manifest=loadBatches();
+  const runFolder=options.folder||folder;
+  const marker=join(runFolder,'manual-preview.json');
+  const manifest=options.batches?Promise.resolve(options.batches):loadBatches();
   const adb=async(serial,...args)=>(await runProcess(adbCommand(),['-s',serial,...args],{timeout:90000})).stdout.trim();
   async function snapshot(){
     const batches=await manifest;
-    const folders=await directories(folder);
+    const folders=await directories(runFolder);
     const names=folders.filter(n=>/^(ankidroid-queue-|verify-four-)[\d-]+$/.test(n));
     const queues=names.filter(n=>n.startsWith('ankidroid-queue-'));
-    const latest=queues[0] && await readShift(join(folder,queues[0]),batches);
-    const preview=await candidate([...queues,...names.filter(n=>n.startsWith('verify-four-'))],batches);
+    const latest=queues[0] && await readShift(join(runFolder,queues[0]),batches);
+    const preview=await candidate([...queues,...names.filter(n=>n.startsWith('verify-four-'))],batches,runFolder);
     const logs=folders.filter(name=>/^(?:ankidroid-queue|diary)-\d{14,17}$/.test(name));
     const ids=logs.filter(n=>n.startsWith('diary-'));
-    const id=ids.find(n=>existsSync(join(folder,n,'control.sqlite')))||ids[0];
-    const control=id&&loadControl(join(folder,id));
-    const timeline=id?await rows(join(folder,id,'events.jsonl')):[];
+    const id=ids.find(n=>existsSync(join(runFolder,n,'control.sqlite')))||ids[0];
+    const control=id&&loadControl(join(runFolder,id));
+    const timeline=id?await rows(join(runFolder,id,'events.jsonl')):[];
     const start=timeline.find(e=>e.stage==='Started');
     const ended=timeline.findLast(e=>['Finished','Failed'].includes(e.stage));
     const live=control?!['Finished','Failed','Stopped'].includes(control.status)&&
@@ -108,9 +109,9 @@ export function registerNightShift(app){
   }
   app.get('/api/night-shift/logs/:id',async(req,reply)=>{
     const {id}=req.params;
-    if(!/^(?:ankidroid-queue|diary)-\d{14,17}$/.test(id) || !(await directories(folder)).includes(id))
+    if(!/^(?:ankidroid-queue|diary)-\d{14,17}$/.test(id) || !(await directories(runFolder)).includes(id))
       return reply.code(404).send();
-    const dir=join(folder,id);
+    const dir=join(runFolder,id);
     const events=await rows(join(dir,'events.jsonl'));
     for(const file of await readdir(dir,{withFileTypes:true})){
       if(file.isFile() && file.name.endsWith('.stages.jsonl'))
@@ -125,8 +126,8 @@ export function registerNightShift(app){
   app.get('/api/diary/:id/:file',async(req,reply)=>{
     const {id,file}=req.params;
     if(!/^diary-\d{17}$/.test(id)||!['Diary-debug.apk','source.zip','comparison.json'].includes(file)
-      ||!(await directories(folder)).includes(id))return reply.code(404).send();
-    const dir=join(folder,id);
+      ||!(await directories(runFolder)).includes(id))return reply.code(404).send();
+    const dir=join(runFolder,id);
     const files=await readdir(dir,{withFileTypes:true});
     if(!files.some(f=>f.name===file&&f.isFile()))return reply.code(404).send();
     return reply.header('Content-Disposition','attachment; filename="'+file+'"')
@@ -155,7 +156,7 @@ export function registerNightShift(app){
       const {running,manual,preview,latest,diary}=await snapshot();
       if(['diary-pause','diary-resume','diary-stop'].includes(action)){
         if(!diary?.controlled||req.body.id!==diary.id)throw Error('Refresh the active Diary run');
-        const dir=join(folder,diary.id);
+        const dir=join(runFolder,diary.id);
         if(diary.status!=='Interrupted'){
           return {status:command(dir,action.slice(6)).status};
         }
@@ -171,7 +172,7 @@ export function registerNightShift(app){
       const {serial}=devices[0];
       const avd=(await adb(serial,'emu','avd','name')).split(/[\r\n]/)[0];
       if(avd!==(process.env.CIPHER_REVIEW_AVD||'MigrationEngineerReview35'))throw Error('Use the dedicated Cipher review AVD.');
-      await mkdir(folder,{recursive:true});
+      await mkdir(runFolder,{recursive:true});
       if(action==='diary'||action==='diary-resume'){
         const {selection,confirm}=req.body;
         const recover=action==='diary-resume';
@@ -181,7 +182,7 @@ export function registerNightShift(app){
         if(manual||serial!=='emulator-5554'||avd!=='MigrationEngineerReview35')
           throw Error('Remove the manual preview and use MigrationEngineerReview35 on emulator-5554.');
         const id=recover?diary.id:'diary-'+new Date().toISOString().replace(/\D/g,'');
-        const fd=openSync(join(folder,id+'.log'),recover?'a':'wx');
+        const fd=openSync(join(runFolder,id+'.log'),recover?'a':'wx');
         try{
           const runner=fileURLToPath(new URL('../../scripts/diary/supervise.mjs',import.meta.url));
           const args=recover?['--recover','-',id]:['--'+confirm,selection.directory,id];
@@ -217,7 +218,7 @@ export function registerNightShift(app){
       if((!resume || selection) && (await identifyAndroid(selection)).commit!==pinned)throw Error('Select the verified AnkiDroid revision and Java to Kotlin.');
       const source=selection?.directory||defaultSource;
       if(!existsSync(join(source,'.git'))||!existsSync(join(java,'bin','java.exe')))throw Error('Check the AnkiDroid baseline and JAVA_HOME.');
-      const dir=resume?latest.dir:join(folder,'ankidroid-queue-'+new Date().toISOString().replace(/\D/g,''));
+      const dir=resume?latest.dir:join(runFolder,'ankidroid-queue-'+new Date().toISOString().replace(/\D/g,''));
       const fd=openSync(dir+'.log',resume?'a':'wx');
       try{
         const args=resume?['--resume',dir]:action==='check'?['--batch',dir,'anr-test-activity']:['--run',dir];

@@ -1,5 +1,5 @@
 import {spawn} from 'node:child_process';
-import {mkdir} from 'node:fs/promises';
+import {mkdir,copyFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {change,loadControl} from './control.mjs';
@@ -13,7 +13,21 @@ export function alive(pid){
   if(!Number.isSafeInteger(pid)||pid<=0)return false;
   try{process.kill(pid,0);return true}catch{return false}
 }
-if(mode==='--recover'){
+if(mode==='--retry-checks'){
+  const previous=loadControl(root);
+  if(previous?.status!=='Failed'||!previous.completed['candidate-device']||previous.mode!=='--extended')
+    throw Error('Expected a failed extended comparison run');
+  await copyFile(join(root,'comparison.json'),join(root,'comparison-before-'+Date.now()+'.json'));
+  change(root,s=>{
+    if(s.status!=='Failed'||alive(s.devicePid))throw Error('Run is busy');
+    for(const [key,value] of Object.entries(s.completed)){
+      if((key.startsWith('pair-')&&value.candidate!=='passed')||
+         (key.startsWith('case-')&&value.status==='failed'))delete s.completed[key];
+    }
+    s.status='Running';s.supervisor=process.pid;
+    return 'Manual retry of failed comparisons after interruption';
+  });
+}else if(mode==='--recover'){
   change(root,s=>{
     if(alive(s.supervisor)||alive(s.pid)||alive(s.devicePid)||['Stopped','Finished','Failed','Stopping'].includes(s.status))
       throw Error('Run is not interrupted');

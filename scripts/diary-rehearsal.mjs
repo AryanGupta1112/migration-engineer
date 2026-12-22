@@ -43,7 +43,7 @@ async function worker(){
   if(!/^diary-\d{17}$/.test(id))throw Error('Invalid rehearsal ID');
   const dir=join(base,id),project=join(dir,'project'),resume=mode==='--restore';
   const git=async (cwd,...args)=>(await runProcess('git',args,{cwd})).stdout.trim();
-  const events=(await readFile(join(dir,'events.jsonl'),'utf8')).trim().split('\n').map(JSON.parse);
+  const events=(await readFile(join(dir,'events.jsonl'),'utf8')).trim().split('\n').map(line=>JSON.parse(line));
   const completed=new Set(events.filter(e=>e.kind==='file-integrated').map(e=>e.file));
   log(dir,resume?'checkpoint-restored':'worker-start',{completed:completed.size,pid:process.pid});
   const listFiles=async()=> (await git(arg,'ls-tree','-r','--name-only',revision,'src'))

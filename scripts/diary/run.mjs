@@ -50,7 +50,10 @@ async function build(label){
 }
 async function propose(prompt){
   const result=await withCodingEvents(e=>log(e.title,e),()=>tirionCompletion([{content:prompt}],AbortSignal.timeout(180000)));
-  return result.message.content.replace(/^\s*\x60{3}\w*\s*|\s*\x60{3}\s*$/g,'').trim();
+  const lines=result.message.content.trim().split(/\r?\n/);
+  if(/^\x60{3}[\w-]*$/.test(lines[0]))lines.shift();
+  if(lines.at(-1)==='\x60\x60\x60')lines.pop();
+  return lines.join('\n').trim();
 }
 async function verify(label,index){
   log('Emulator '+label);
@@ -136,7 +139,12 @@ const operations={
     await step('candidate-device',()=>verify('candidate'));
     if(mode==='--extended'){
       const {audit}=await import('./audit.mjs');
-      await audit({verify,log,root,start:0,now:active,step,saved:session.completed});
+      try{
+        await audit({verify,log,root,start:0,now:active,step,saved:session.completed});
+      }catch(error){
+        log('Comparison ended',{message:error.message});
+        throw error;
+      }
     }
     return {status:'Verified',passed:true,build:{passed:true,steps:[]},checks:[{passed:true},{passed:true}]};
   }

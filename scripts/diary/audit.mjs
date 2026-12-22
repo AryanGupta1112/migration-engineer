@@ -35,7 +35,6 @@ export async function audit({verify,log,root,start,now=Date.now,step=(_,work)=>w
     await writeFile(join(root,'comparison.json'),JSON.stringify({elapsedMs,blocked,results},null,2));
     await step('pair-'+index,async()=>result);
     log('Comparison recorded',{index,completed:results.length,blocked,elapsedMs});
-    if(results.length>=3&&results.slice(-3).every(r=>r.candidate!=='passed'))throw Error('Three consecutive comparison failures');
     if(elapsedMs>=target)break;
   }
   if(results.some(r=>r.candidate!=='passed'))throw Error('Review comparison.json for failed cases');

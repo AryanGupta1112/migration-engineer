@@ -19,7 +19,7 @@ public class Convert implements ApplicationStarter {
  for(int i=0;i<results.size();i++) Files.writeString(Path.of(args.get(i+1)+".kt"),results.get(i).getText());
  });
  }catch(Exception e){throw new RuntimeException(e);} }); System.exit(0);
- }catch(Throwable e){e.printStackTrace();System.exit(1);}
+ }catch(Throwable e){System.err.println("Conversion failed: "+e.getMessage());System.exit(1);}
  }
 }
 

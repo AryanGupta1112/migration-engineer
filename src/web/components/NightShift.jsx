@@ -10,6 +10,52 @@ function clock(ms=0){
   return [Math.floor(seconds/3600),Math.floor(seconds/60)%60,seconds%60].map(x=>String(x).padStart(2,'0')).join(':');
 }
 
+function DiaryTimer({run,offline}){
+  const [now,setNow]=useState(Date.now);
+  const live=!offline&&['Running','Pausing','Stopping'].includes(run.status);
+  const [anchor,setAnchor]=useState({time:Date.parse(run.started),ms:0});
+  useEffect(()=>{
+    if(!live)return;
+    setNow(Date.now());
+    const timer=setInterval(()=>setNow(Date.now()),1000);
+    return ()=>clearInterval(timer);
+  },[live]);
+  // A resumed worker's active clock excludes time spent paused or offline.
+  useEffect(()=>{
+    if(!live||!run.controlled)return;
+    const apply=events=>{
+      const last=events.findLast(e=>e.kind==='control'&&
+        ['User requested resume','Worker restored from checkpoint'].includes(e.stage));
+      if(last)setAnchor({time:Date.parse(last.time),ms:last.activeMs});
+      return !!last;
+    };
+    if(apply(run.events)||run.events.length<40)return;
+    const controller=new AbortController();
+    fetch('/api/night-shift/logs/'+run.id,{signal:controller.signal})
+      .then(r=>r.text()).then(text=>apply(text.trim().split('\n').map(line=>JSON.parse(line))))
+      .catch(()=>{});
+    return ()=>controller.abort();
+  },[run.id,live]);
+  const target=21600000;
+  const saved=run.activeMs??(Date.parse(run.ended||run.started)-Date.parse(run.started));
+  const elapsed=live?Math.max(saved,anchor.ms+now-anchor.time):saved;
+  const remaining=Math.max(0,target-elapsed);
+  const extended=run.mode==='--extended';
+  return <>
+    <div className="nightStats">
+      <div>{offline?'Last checkpoint':'Active time'}<strong>{clock(elapsed)}</strong></div>
+      {extended&&<>
+        <div>Six-hour target<strong>{Math.min(100,Math.floor(elapsed/target*1000)/10)}% · 06:00:00</strong></div>
+        <div>Time to target<strong>{clock(remaining)}</strong></div>
+      </>}
+    </div>
+    {extended&&<progress aria-label="Active time toward six hours" value={Math.min(target,elapsed)} max={target}/>}
+    <p>Started {new Date(run.started).toLocaleString()}
+      {live&&extended&&(remaining?' · Target around '+new Date(Date.parse(run.started)+target).toLocaleTimeString()+' local time':' · Waiting for the current check to finish')}
+    </p>
+  </>;
+}
+
 export default function NightShift({onRun,pending}){
   const [testing,setTesting]=useState(false);
   const [selection,setSelection]=useState(null);
@@ -52,6 +98,9 @@ export default function NightShift({onRun,pending}){
   const locked=(testing&&run?.status!=='Interrupted')||busy||offline||!data||data.running||run?.finishing;
   const status=data?.diary?.status;
   const controlling=data?.diary?.controlled&&['Running','Pausing','Paused','Stopping','Interrupted'].includes(status);
+  const showDiary=controlling||(!run?.running&&!data?.manual&&(
+    selection?selection.diary:!!data?.diary&&(!run||Date.parse(data.diary.started)>Date.parse(run.started))
+  ));
   const passed=results.filter(r=>r.status==='passed').length;
   const duration=run?.passedMs||0;
   const elapsed=results.reduce((sum,r)=>sum+r.elapsedMs,0);
@@ -68,7 +117,7 @@ export default function NightShift({onRun,pending}){
         </div>)}
       </details>}
     </section>
-    {(controlling||selection?.diary||(!selection&&data?.diary))&&<section className="nightPanel">
+    {showDiary&&<section className="nightPanel">
       <div className="nightRow">
         <div><small>Diary / Android debug</small><h3>{data?.diary?.status||'Ready to migrate'}</h3></div>
         {controlling?<div className="nightRow">
@@ -83,8 +132,9 @@ export default function NightShift({onRun,pending}){
       <p>{controlling?'Pause and stop take effect at the next safe checkpoint. Paused time is excluded from verified work.':'11 Java files · Tirion and Android Studio · Omega checkpoints. Extended verification compares baseline and candidate behavior on the review emulator.'}</p>
       {error&&<p role="alert">{error}</p>}
       {data?.diary&&<>
-        <div className="nightRow"><span>{data.diary.mode.slice(2)} · {data.diary.controlled?clock(data.diary.activeMs)+' active at checkpoint':clock(Date.parse(data.diary.ended||new Date().toISOString())-Date.parse(data.diary.started))+' elapsed'}</span>
-          <a className="integrationLink" download href={'/api/night-shift/logs/'+data.diary.id}>Download log</a></div>
+        <DiaryTimer key={data.diary.id} run={data.diary} offline={offline}/>
+        <div className="nightRow"><span>{data.diary.events.at(-1)?.stage}</span>
+          <a className="integrationLink" download href={'/api/night-shift/logs/'+data.diary.id}>Download this run’s log</a></div>
         <div className="nightRow">
           {data.diary.verified&&['Diary-debug.apk','source.zip'].map(file=>
             <a className="integrationLink" key={file} download href={'/api/diary/'+data.diary.id+'/'+file}>{file}</a>)}
@@ -93,12 +143,12 @@ export default function NightShift({onRun,pending}){
           </a>}
         </div>
         <div className="nightFeed" role="log">{data.diary.events.slice().reverse().map((e,i)=>
-          <div key={i}>{e.time.slice(11,19)} UTC · {e.variant} {e.stage||e.kind} {e.file||e.message||''}</div>)}</div>
+          <div key={i}><time>{new Date(e.time).toLocaleTimeString()} local</time> · {e.variant} {e.stage||e.kind} {e.file||e.message||''}</div>)}</div>
       </>}
     </section>}
-    {!selection?.diary&&(selection||run||data?.manual||data?.running)&&<>
+    {!showDiary&&(selection||run||data?.manual||run?.running)&&<>
     <section className="nightPanel">
-      <div className="nightRow"><div><small>AnkiDroid / Play debug</small><h3>{data?.running?'Running':run?.status||(data?'Ready to migrate':'Connecting…')}</h3></div>
+      <div className="nightRow"><div><small>AnkiDroid / Play debug</small><h3>{run?.status||(data?'Ready to migrate':'Connecting…')}</h3></div>
         <div className="nightRow"><button hidden={!selection} disabled={pending||locked||!!data?.manual} onClick={()=>action('check')}>Run smoke test</button>
         {run?.status==='Interrupted'&&<button hidden={!selection} disabled={pending||locked||!!data?.manual} onClick={()=>action('resume')}>{run.finishing?'Waiting for pilot':'Resume checkpoint'}</button>}
         <button hidden={!selection} className="nightStart"  disabled={pending||locked||!!data?.manual} onClick={()=>action('start')}>Start migration</button></div></div>
