@@ -71,7 +71,9 @@ test('language candidates preserve originals, erase TS types, and keep nested JS
    const result=await migrateModules({directory,sourceTechnology,targetTechnology});
    assert.equal(result.status,'Needs verification',result.error);
    t.after(()=>removeCandidateArchive(result.candidateArchive));
-   const contents=execFileSync('tar',['-tf',result.candidateArchive],{encoding:'utf8'});
+   const contents=process.platform==='win32'
+     ?execFileSync('tar',['-tf',result.candidateArchive],{encoding:'utf8'})
+     :execFileSync('unzip',['-Z1',result.candidateArchive],{encoding:'utf8'});
    assert.ok(contents.includes('migration-output/src/'+file));
    assert.ok(contents.includes('src/Add.ts'));
    if(targetTechnology==='javascript'){
