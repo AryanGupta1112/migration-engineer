@@ -43,8 +43,9 @@ async function launch(expected=''){
       await adb('shell','am','start','-W','-f','0x10008000','-n',pkg+'/.Diary');
       continue;
     }
-    if(xml.includes('permissioncontroller:id/permission_deny')&&xml.includes('Diary')){
-      await adb('shell','input','keyevent','BACK');
+    if(xml.includes('package="com.android.permissioncontroller"')&&xml.includes('permission_deny')){
+      await tap(xml,'permission_deny');
+      continue;
     }else if(xml.includes('Access all files')&&xml.includes(pkg)){
       await adb('shell','input','keyevent','BACK');
     }else if(xml.includes(pkg+':id/edit"')){
@@ -94,7 +95,11 @@ async function check(){
     }
     const initial=await launch();
     await tap(initial,'class="android.widget.EditText"');
-    await adb('shell','input','text',token);
+    for(const character of token){
+      await adb('shell','input','text',character);
+      await adb('shell','sleep','0.15');
+    }
+    await adb('shell','sleep','1');
     const edited=await screen();
     const visible=edited.replace(/&#(\d+);/g,(_,point)=>String.fromCodePoint(Number(point)));
     if(!visible.includes(token))throw Error('Diary editor did not receive typed text');
