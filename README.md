@@ -164,3 +164,7 @@ GitHub Actions runs the [SonarQube quality gate](docs/sonarqube.md) on pushes to
 - [Troubleshooting and test commands](docs/troubleshooting.md)
 
 The viserCulator candidate built and passed a real calculator interaction. A separate 258-file fixture verified a chain of 256 imports. The larger repository experiments exposed gaps in Maven dependency migration, Android Gradle assembly, and project-wide typing. The [experiment ledger](docs/repository-experiments.md) records the exact revisions and which stages passed, failed, or were not reached.
+
+## December 22 Express migration run
+
+The [timestamped log](runs/2026-12-22-express/events.jsonl) covers 09:14–15:14 UTC. Of five new Express examples, web-service passed migration verification. Hello-world, route-map, params and resource were blocked. The worker compared web-service and the previously verified downloads candidate against their Express originals for the remainder of the run. All 1,526 HTTP comparisons matched on status and body. See the [morning report](runs/2026-12-22-express/report.json) for the exact timestamps and outcomes.

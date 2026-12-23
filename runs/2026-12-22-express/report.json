@@ -1,0 +1,17 @@
+{
+  "started": "2026-12-22T09:14:54.184Z",
+  "finished": "2026-12-22T15:14:54.190Z",
+  "revision": "43fca52d28a422c8be48fd489cbd4f2d6152bab6",
+  "verified": [
+    "downloads",
+    "web-service"
+  ],
+  "blocked": {
+    "hello-world": "Migration verification failed",
+    "route-map": "Migration verification failed",
+    "params": "Migration verification failed",
+    "resource": "Migration verification failed"
+  },
+  "checks": 1526,
+  "mismatches": 0
+}
